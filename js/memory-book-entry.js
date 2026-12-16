@@ -71,13 +71,6 @@ const MemoryBookEntry = (function() {
     tooltipElement = document.getElementById('memory-book-tooltip');
   }
 
-  function optionsHasOpened() {
-    if (window.MemoryBookStorage && typeof window.MemoryBookStorage.hasOpenedBefore === 'function') {
-      return window.MemoryBookStorage.hasOpenedBefore();
-    }
-    return false;
-  }
-
   function bindEntryEvents() {
     if (bookButtonElement) {
       bookButtonElement.addEventListener('click', (e) => {
@@ -92,23 +85,17 @@ const MemoryBookEntry = (function() {
           triggerOpen();
         }
       });
-    }  }
+    }
+  }
 
   function triggerOpen() {
     hideTooltip();
     if (openCallback) openCallback();
   }
 
-  function showInitialTooltip() {
-    if (!tooltipElement) return;
-    const txt = tooltipElement.querySelector('#tooltip-text');
-    if (txt) txt.textContent = '✨ Khám phá Album Kỷ Niệm';
-    tooltipElement.classList.add('visible', 'first-time');
-  }
-
   function hideTooltip() {
     if (!tooltipElement) return;
-    tooltipElement.classList.remove('visible', 'first-time', 'auto-suggest');
+    tooltipElement.classList.remove('visible', 'auto-suggest');
   }
 
   function getDockElement() {
@@ -121,7 +108,6 @@ const MemoryBookEntry = (function() {
 
   return {
     init,
-    showInitialTooltip,
     hideTooltip,
     getDockElement,
     getTooltipElement
