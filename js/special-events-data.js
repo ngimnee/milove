@@ -330,8 +330,10 @@ const SpecialEventsData = (function () {
     pillIcon: 'snowflake',
     particles: ['snow', 'sparkles'],
     burst: 'fireworks',
-    music: null,   // có nhạc Noel thì: { src: './sounds/<ten-file>.mp3', volume: 0.55 } và chỉnh duration theo độ dài bài
-    duration: 55000,
+    // All I Want for Christmas Is You – Mariah Carey (4:01). Đoạn hát chậm kéo tới ~0:49, trống vào ở ~0:50:
+    // thiệp tự đóng ở 47 giây để nhạc nhỏ dần đúng nốt ngân cuối đoạn chậm, trước khi vào nhịp nhanh.
+    music: { src: './sounds/all_i_want_for_christmas_is_you.mp3', volume: 0.55 },
+    duration: 47000,
     content: {
       gate: 'Đêm nay là đêm Giáng sinh…',
       label: 'Giáng sinh',
