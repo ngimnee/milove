@@ -112,6 +112,41 @@ body.special-event-open .floating-utilities-dock {
   --se-particles: #ff69b4, #f7c6dd, #d9c8ff, #ffffff;
 }
 
+/* Christmas, warm: gold and rose on the night (the tree itself is emerald, drawn by
+   SpecialEventsTree). --se-heart-2 / --se-heart-glow tint the photo-less stage's rims. */
+.se-theme-noel {
+  --se-accent: #ffcf6e;
+  --se-accent-2: #ff5f8f;
+  --se-glow: rgba(255, 207, 110, 0.5);
+  --se-glow-soft: rgba(255, 207, 110, 0.2);
+  --se-border: rgba(255, 207, 110, 0.35);
+  --se-seal-1: #ff6b7d;
+  --se-seal-2: #c3193a;
+  --se-seal-3: #5e0a1a;
+  --se-particles: #ffffff, #ffe9a8, #ffcf6e, #ff5f8f;
+  --se-heart-2: #ffd36e;
+  --se-heart-glow: rgba(255, 207, 110, 0.6);
+  --se-floor-1: rgba(255, 220, 150, 0.3);
+  --se-floor-2: rgba(120, 200, 255, 0.08);
+}
+
+/* Christmas, icy: cyan and pink, closer to the site's own colours (tree drawn in ice blue) */
+.se-theme-noel-ice {
+  --se-accent: #7fe7ff;
+  --se-accent-2: #ff6fb1;
+  --se-glow: rgba(127, 231, 255, 0.5);
+  --se-glow-soft: rgba(127, 231, 255, 0.2);
+  --se-border: rgba(127, 231, 255, 0.35);
+  --se-seal-1: #ff8fc2;
+  --se-seal-2: #c93a7c;
+  --se-seal-3: #5b1238;
+  --se-particles: #ffffff, #d6fbff, #ff8fc2, #c9a6ff;
+  --se-heart-2: #a8f6ff;
+  --se-heart-glow: rgba(127, 231, 255, 0.55);
+  --se-floor-1: rgba(190, 235, 255, 0.32);
+  --se-floor-2: rgba(255, 143, 194, 0.08);
+}
+
 /* ── Atmosphere ─────────────────────────────────────────────────────────── */
 
 .se-backdrop {
@@ -647,6 +682,29 @@ body.special-event-open .floating-utilities-dock {
   outline: none;
 }
 
+/* ── Christmas tree stage (centerpiece: 'tree') ─────────────────────────────
+   Same panel as the galaxy but no vortex disc and no photo ring: the tree, its
+   snow and its gifts are all on SpecialEventsTree's canvas; CSS only lays a soft
+   pool of light on the snow. A little larger than the galaxy: no ring to leave
+   room for. */
+.se-galaxy.se-galaxy--tree {
+  --g-w: min(44vw, 200px, 27vh);
+}
+
+.se-galaxy--tree::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 74%; /* SpecialEventsTree's FLOOR_SHARE */
+  width: 92%;
+  height: 26%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--se-floor-1, rgba(255, 220, 150, 0.3)), var(--se-floor-2, transparent) 55%, transparent 72%);
+  filter: blur(6px);
+  animation: seBreathe 4s ease-in-out infinite alternate;
+}
+
 /* ── Wide screens & landscape phones: photos beside the words ───────────── */
 
 @media (min-width: 900px), (min-width: 600px) and (max-height: 520px) and (orientation: landscape) {
@@ -659,6 +717,10 @@ body.special-event-open .floating-utilities-dock {
   .se-galaxy {
     --g-w: min(255px, 22.5vw, calc((100vh - 170px) * 0.68));
     --moon: calc(var(--g-w) * 0.205);
+  }
+
+  .se-galaxy.se-galaxy--tree {
+    --g-w: min(270px, 25vw, calc((100vh - 170px) * 0.62));
   }
 
   .se-content {
@@ -711,7 +773,8 @@ body.special-event-open .floating-utilities-dock {
   .se-gate-hint-pulse,
   .se-galaxy-vortex::before,
   .se-galaxy-vortex::after,
-  .se-galaxy-core {
+  .se-galaxy-core,
+  .se-galaxy--tree::before {
     animation: none;
   }
 }

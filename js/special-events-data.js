@@ -18,8 +18,11 @@
             xoay, đập và sáng cùng tim (hiện dần ngay sau khi các ảnh trên vòng đáp xuống), không có chú thích. Dùng PHOTOS hoặc { src, caption }.
             Ảnh này không lặp lại trên vòng. null = không có.
    music:  null (giữ nhạc nền) hoặc { src: './assets/special-events/<id>/music.mp3', volume: 0.6 }
-   theme:  rose | rosegold | aurora | cosmos | blossom | lilac  (css/special-events.css)
-   particles: một hoặc nhiều trong hearts | petals | sparkles | birthday (bánh kem, bóng bay, hộp quà)      burst: fireworks | hearts | null
+   theme:  rose | rosegold | aurora | cosmos | blossom | lilac | noel | noel-ice  (css/special-events.css)
+   particles: một hoặc nhiều trong hearts | petals | sparkles | snow | birthday (bánh kem, bóng bay, hộp quà)      burst: fireworks | hearts | null
+   centerpiece: (tuỳ chọn) 'tree' = cây thông Noel (js/special-events-tree.js) thay cho trái tim + ảnh;
+                khi đó không cần images / feature. Bỏ trống = trái tim như mọi ngày khác.
+   pillIcon: (tuỳ chọn) icon Font Awesome hai bên ngày trên con dấu, ví dụ 'snowflake' (mặc định: trái tim)
    duration: ms sau khi mở con dấu trước khi tự tiếp tục (null = chờ người xem bấm).
              Có nhạc riêng thì đặt = độ dài file trừ ~3 giây (để nhạc kịp nhỏ dần rồi chuyển
              về nhạc nền). Nhạc ngắn hơn ~50 giây thì giữ nguyên độ dài; dài hơn thì đặt tối đa
@@ -43,6 +46,8 @@ const SpecialEventsData = (function () {
   const NEW_YEAR = { month: 1, day: 1 };
   const LUNAR_NEW_YEAR = { lunar: { month: 1, day: 1 } };      // mùng 1 Tết (âm lịch)
   const MID_AUTUMN = { lunar: { month: 8, day: 15 } };         // Rằm Trung thu (âm lịch)
+  const CHRISTMAS_EVE = { month: 12, day: 24 };                // Đêm Giáng sinh
+  const CHRISTMAS_DAY = { month: 12, day: 25 };                // Giáng sinh
   // Các mốc ngày yêu, đếm từ ngày yêu nhau y như bộ đếm trên trang (ngày yêu nhau = ngày 0).
   const LOVE_DAYS = {
     daysSince: CountdownEngine.getStartDate(),
@@ -313,7 +318,35 @@ const SpecialEventsData = (function () {
     return [...picked, ...Object.values(PHOTOS).filter(photo => !picked.includes(photo))];
   };
 
+  // Giáng sinh: hiện cả đêm 24 và ngày 25/12, cùng một nội dung (chỉ khác id và ngày).
+  // Cây thông thay cho trái tim; không có ảnh nên hôm đó trang không phải tải file ảnh mã hóa.
+  // Đổi 'noel' thành 'noel-ice' nếu muốn cây xanh băng, hồng (gần màu website hơn).
+  const christmas = (id, date) => ({
+    id,
+    priority: PRIORITY.HOLIDAY,
+    date,
+    theme: 'noel',
+    centerpiece: 'tree',
+    pillIcon: 'snowflake',
+    particles: ['snow', 'sparkles'],
+    burst: 'fireworks',
+    music: null,   // có nhạc Noel thì: { src: './sounds/<ten-file>.mp3', volume: 0.55 } và chỉnh duration theo độ dài bài
+    duration: 55000,
+    content: {
+      gate: 'Đêm nay là đêm Giáng sinh…',
+      label: 'Giáng sinh',
+      prelude: [
+        'Người ta đặt một ngôi sao trên đỉnh cây thông…',
+        'Còn anh, anh đặt ở đó trái tim mình.'
+      ],
+      title: 'Giáng sinh này, vẫn là em',
+      message: 'Không cần tuyết trắng hay quà thật to, anh chỉ mong đêm nay em thấy thật ấm áp.\nCảm ơn em vì đã là món quà đẹp nhất anh nhận được trong năm nay.\nMerry Christmas, Chípiu của anh.'
+    }
+  });
+
   const events = [
+    christmas('christmas-eve', CHRISTMAS_EVE),
+    christmas('christmas', CHRISTMAS_DAY),
     {
       id: 'birthday-em',
       priority: PRIORITY.BIRTHDAY,
