@@ -22,7 +22,7 @@
 16. **Con Trỏ Phát Sáng (Custom Glowing Cursor)**: Con trỏ phát sáng với vệt hạt mịn và hiệu ứng sóng nước (ripple) khi nhấp chuột.
 17. **Bảo Vệ Ảnh & Lá Thư**: Ảnh và nội dung thư không nằm trong code dạng đọc được. Công cụ offline `encrypt-tool.html` (tab Ảnh và tab Lá thư) tạo dữ liệu đã mã hóa: ảnh album/gallery và lá thư nằm ở `js/encrypted-data.js`, ảnh Ngày đặc biệt nằm riêng ở `js/encrypted-special-data.js`; website chỉ giải mã ảnh nào cần hiển thị (ảnh được cache để không giải mã lại). Lưu ý: đây là làm mờ để người xem thông thường không đọc được, không phải bảo mật tuyệt đối, vì khóa nằm trong `js/crypto.js`.
 18. **Chuẩn Xem Trước Link Chia Sẻ (Open Graph & Social Preview)**: Tích hợp đầy đủ thẻ meta Open Graph cho Facebook, Zalo, Messenger, iMessage với kích thước ảnh xem trước 1200x630 chuẩn sắc nét.
-19. **Ngày Đặc Biệt (Special Days — "Dấu Niêm Phong Của Hôm Nay")**: Đúng vào sinh nhật, ngày kỷ niệm, Valentine, 08/03, 1/6, 20/10…, ngay sau màn loading (trước "Có những lời…") hiện một con dấu sáp khắc ngày hôm đó giữa mưa tim. Chạm vào con dấu → vài lời thì thầm → một thiên hà tình yêu thu nhỏ hiện ra (đĩa xoáy phát sáng, trái tim kết từ ánh sao, ảnh kỷ niệm xoay quanh như hành tinh) cùng lời chúc trên giấy thư, có nhạc riêng nếu cấu hình. Hôm sau website trở lại bình thường. Xem mục **Ngày Đặc Biệt** bên dưới.
+19. **Ngày Đặc Biệt (Special Days — "Dấu Niêm Phong Của Hôm Nay")**: Đúng vào sinh nhật, ngày kỷ niệm, Valentine, 08/03, 1/6, 20/10, Giáng sinh…, ngay sau màn loading (trước "Có những lời…") hiện một con dấu sáp khắc ngày hôm đó giữa mưa tim. Chạm vào con dấu → vài lời thì thầm → một thiên hà tình yêu thu nhỏ hiện ra (đĩa xoáy phát sáng, trái tim kết từ ánh sao, ảnh kỷ niệm xoay quanh như hành tinh) cùng lời chúc trên giấy thư, có nhạc riêng nếu cấu hình. Riêng Giáng sinh (24 và 25/12) thay trái tim bằng một cây thông Noel bằng ánh sáng, đứng trên tuyết giữa các hộp quà. Hôm sau website trở lại bình thường. Xem mục **Ngày Đặc Biệt** bên dưới.
 20. **Chia Sẻ & Mã QR**: Nút **Chia sẻ** ở khối kết "Cảm Ơn Em Vì Tất Cả" mở một cửa sổ có thẻ QR dẫn thẳng tới website, kèm các nút **Sao chép liên kết**, **Tải thẻ QR** và (trên trình duyệt hỗ trợ, thường là điện thoại) **Gửi qua ứng dụng** để mở bảng chia sẻ của máy (Zalo, Messenger, tin nhắn…). Xem mục **Mã QR Chia Sẻ** bên dưới.
 21. **Tải Nhanh & Chạy Ổn Định**: Ảnh mã hóa chia làm hai file: `js/encrypted-data.js` (album, gallery, lá thư, khoảng 9 MB) luôn tải, còn `js/encrypted-special-data.js` (ảnh Ngày đặc biệt, khoảng 12 MB) chỉ tải vào đúng ngày đặc biệt, nên ngày thường trang nhẹ hơn khoảng 57%. Ảnh nào cần mới được giải mã, không giải mã hết ngay khi vào trang. Thanh loading chạy theo tiến độ tải thật (tối đa 20 giây). Hiệu ứng nền (thiên hà, tim, hoa, sao băng) dùng chung một vòng lặp tính theo thời gian thực, nên màn hình 120 Hz không chạy nhanh gấp đôi, tạm nghỉ khi mở lá thư, và chỉ vẽ một khung tĩnh khi người dùng bật "giảm chuyển động". Một module lỗi (máy không có WebGL, trình duyệt cũ…) chỉ bị bỏ qua và báo ở Console, không làm kẹt trang.
 
@@ -82,8 +82,9 @@ milove/
 │   ├── special-events-detector.js   # Nhận biết hôm nay là ngày gì (giờ máy người xem) + debug
 │   ├── special-events-renderer.js   # Dựng giao diện từ cấu hình
 │   ├── special-events-animation.js  # Chuỗi chuyển động GSAP (có bản reduced-motion)
-│   ├── special-events-effects.js    # Hạt tim / hoa / lấp lánh / bánh kem bóng bay (1 canvas, tự hủy)
+│   ├── special-events-effects.js    # Hạt tim / hoa / lấp lánh / tuyết / bánh kem bóng bay (1 canvas, tự hủy)
 │   ├── special-events-heart.js      # Trái tim hạt sáng 3D + vòng ảnh, kéo để xoay
+│   ├── special-events-tree.js       # Cây thông Noel hạt sáng 3D + tuyết + hộp quà (centerpiece: 'tree'), kéo để xoay
 │   ├── special-events-controller.js # Vòng đời: khóa trang, nhạc, dọn dẹp
 │   ├── share.js                  # Cửa sổ Chia sẻ: thẻ QR, sao chép link, Web Share API
 │   ├── countdown.js              # Bộ đếm ngày yêu nhau realtime
@@ -305,8 +306,8 @@ const BIRTHDAY_ANH = { month: 1, day: 2 };
   id: 'first-date',
   priority: PRIORITY.CUSTOM,
   date: { since: new Date(2026, 2, 17) },   // hoặc { month: 12, day: 24 } / { year: 2027, month: 1, day: 1 }
-  theme: 'cosmos',                          // rose | rosegold | aurora | cosmos | blossom | lilac
-  particles: ['hearts', 'sparkles'],        // một hoặc nhiều: hearts | petals | sparkles | birthday (bánh kem, bóng bay, hộp quà)
+  theme: 'cosmos',                          // rose | rosegold | aurora | cosmos | blossom | lilac | noel | noel-ice
+  particles: ['hearts', 'sparkles'],        // một hoặc nhiều: hearts | petals | sparkles | snow | birthday (bánh kem, bóng bay, hộp quà)
   burst: 'hearts',                          // bùng lúc con dấu vỡ: fireworks | hearts | null
   feature: PHOTOS.toTinh,                              // ảnh nổi bật của ngày (tuỳ chọn, bỏ dòng này nếu không cần)
   images: featuring(PHOTOS.lanDauGap, PHOTOS.hoTay),   // 2 ảnh này trước, rồi mọi ảnh còn lại
@@ -321,6 +322,8 @@ const BIRTHDAY_ANH = { month: 1, day: 2 };
   }
 }
 ```
+
+**Giáng sinh (cây thông)** — đêm 24 và ngày 25/12 (`christmas-eve`, `christmas`, cùng nội dung, khai báo bằng hàm `christmas()` trong `js/special-events-data.js`). Sự kiện có `centerpiece: 'tree'` nên thay trái tim và vòng ảnh bằng một cây thông 3D bằng hạt sáng: bốn tầng lá, hai dây đèn xoắn ốc chạy ánh sáng từ gốc lên ngọn, đèn nháy và quả châu, trên đỉnh là một trái tim hồng nhỏ quay cùng cây và đập nhịp. Cây đứng trên gò tuyết mềm, quanh gốc là các hộp quà bằng ánh sáng (mặt hộp có sáng tối, ruy băng, nơ; một hộp có trái tim trên nắp) xếp thành ba cụm hai hộp sát nhau cộng một hộp đứng riêng hơi lệch. Lúc mở, hộp quà và tuyết hiện trước, đèn bật dần từ gốc lên ngọn rồi trái tim bừng sáng; chạm vào cây thì một làn sáng chạy lên và trái tim đập mạnh. Kéo ngang để xoay như trái tim. Không có ảnh nên hôm đó không phải tải file ảnh mã hóa. Màu: `theme: 'noel'` (cây xanh ngọc lục bảo, quà đỏ vàng) hoặc `'noel-ice'` (cây xanh băng, quà hồng tím). Nhạc đang để `null` (giữ nhạc nền): đặt file nhạc Noel vào `sounds/` rồi khai báo `music` trong hàm `christmas()`. Bố cục hộp quà: `GIFT_GROUPS` trong `js/special-events-tree.js`. Thử: `?specialEvent=christmas` hoặc `?specialDate=12-24`.
 
 **Trái tim & ảnh** — trái tim lơ lửng làm từ hàng nghìn hạt sáng hồng đỏ (vỏ phồng hai mặt, lấp lánh, vệt sáng chạy dọc viền, tia lửa toả ra từ mép, hai vòng sáng dưới mũi tim, nhịp đập nhẹ) trên đĩa xoáy nhiều dải màu. Lúc mở, 8 ảnh lần lượt bay ra từ trái tim, kéo theo vệt sáng và đáp xuống mép đĩa với một gợn sóng sáng; mỗi ảnh đứng trên một vòng sáng nhỏ, xếp đều và thò ra / nằm trên rìa / thụt vào theo nhịp ba (không thành hình vuông khi nhìn từ trên xuống). Ảnh gần người xem nhất được làm nổi bật: to hơn, nhấc lên, sáng hơn, có tia sáng và hiện chú thích, rồi chuyển dần sang ảnh kế tiếp khi bàn xoay quay. Tim, đĩa và vòng ảnh nằm chung một bàn xoay: tự quay chậm 360° quanh trục dọc, kéo ngang (chuột hoặc vuốt) để xoay tay, thả ra sẽ trôi rồi quay tiếp; vuốt dọc vẫn cuộn trang. Người dùng bật "giảm chuyển động" thấy một khung hình đứng yên, chỉ xoay khi tự kéo. Code: `js/special-events-heart.js`.
 

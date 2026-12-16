@@ -119,9 +119,7 @@ const SpecialEventsController = (function () {
       onComplete: done,
       listeners: new AbortController(),
       effect: reducedMotion ? null : SpecialEventsEffects.create(view.canvas, event.particles),
-      galaxy: view.galaxy
-        ? SpecialEventsHeart.create(view.galaxy, { canvas: view.galaxyCanvas, moons: view.moons, hero: view.hero, heroFocus: view.heroFocus, reducedMotion })
-        : null,
+      galaxy: createCenterpiece(event, view, reducedMotion),
       sequence: null,
       exitSequence: null,
       isOpened: false,
@@ -138,6 +136,16 @@ const SpecialEventsController = (function () {
     if (s.effect) s.effect.start();
     s.sequence = SpecialEventsAnimation.playGate(view, { reducedMotion });
     view.root.focus({ preventScroll: true });
+  }
+
+  // The scene in the galaxy panel: the particle heart with its photos, or (centerpiece: 'tree')
+  // the Christmas tree. Both have the same { start, destroy } shape.
+  function createCenterpiece(event, view, reducedMotion) {
+    if (!view.galaxy) return null;
+    if (event.centerpiece === 'tree') {
+      return SpecialEventsTree.create(view.galaxy, { canvas: view.galaxyCanvas, reducedMotion, theme: event.theme });
+    }
+    return SpecialEventsHeart.create(view.galaxy, { canvas: view.galaxyCanvas, moons: view.moons, hero: view.hero, heroFocus: view.heroFocus, reducedMotion });
   }
 
   // The seal tap is a real user gesture, so the special music may start here

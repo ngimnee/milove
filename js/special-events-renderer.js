@@ -196,6 +196,10 @@ const SpecialEventsRenderer = (function () {
     const card = q('.se-card');
 
     root.querySelectorAll('.se-stamp').forEach(stamp => { stamp.textContent = formatStamp(occurrence.stamp); });
+    // The little icons either side of the date (hearts unless the event names another, e.g. 'snowflake')
+    if (event.pillIcon) {
+      root.querySelectorAll('.se-pill i').forEach(icon => { icon.className = `fas fa-${event.pillIcon}`; });
+    }
     q('.se-gate-title').textContent = fill(content.gate);
     q('.se-gate-hint-text').textContent = fill(content.hint);
     const label = setText(q('.se-label'), fill(content.label));
@@ -206,7 +210,10 @@ const SpecialEventsRenderer = (function () {
     const preludeLines = content.prelude.map(line => createPreludeLine(fill(line)));
     q('.se-prelude').append(...preludeLines);
 
-    const galaxy = photos.length || feature ? createGalaxy(photos, feature) : null;
+    // A tree needs no photos; the heart's galaxy only shows when there are some
+    const galaxy = event.centerpiece === 'tree'
+      ? createTreeStage()
+      : photos.length || feature ? createGalaxy(photos, feature) : null;
     if (galaxy) {
       card.insertBefore(galaxy.panel, q('.se-content'));
     } else {
@@ -277,6 +284,18 @@ const SpecialEventsRenderer = (function () {
 
     // The featured photo is painted into the heart's canvas, so only its image is handed over
     return { panel, canvas, moons, hero: feature ? feature.img : null, heroFocus: feature ? feature.focus : null };
+  }
+
+  // The Christmas tree's stage: the same panel, but no vortex disc and no photo ring, only a soft
+  // pool of light on the snow (CSS); SpecialEventsTree draws everything else on the canvas
+  function createTreeStage() {
+    const panel = document.createElement('div');
+    panel.className = 'se-galaxy se-galaxy--tree';
+    panel.setAttribute('aria-hidden', 'true');
+    const canvas = document.createElement('canvas');
+    canvas.className = 'se-galaxy-canvas';
+    panel.appendChild(canvas);
+    return { panel, canvas, moons: [], hero: null, heroFocus: null };
   }
 
   function createMoon({ img, caption }) {

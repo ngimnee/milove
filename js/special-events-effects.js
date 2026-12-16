@@ -125,6 +125,32 @@ const SpecialEventsEffects = (function () {
       }
     },
 
+    // Snow is always white, whatever the theme's colours (its own `colors` win over --se-particles)
+    snow: {
+      count: 70,
+      colors: ['#ffffff', '#eef7ff'],
+      trace: traceSnowflake,
+      spawn(p, width, height, scatter) {
+        p.depth = rand(0.35, 1);
+        p.x = rand(0, width);
+        p.y = scatter ? rand(-0.05 * height, height) : rand(-30, -8);
+        p.size = 4 + 9 * p.depth;
+        p.speed = 16 + 38 * p.depth;
+        p.sway = rand(8, 20) * p.depth;
+        p.phase = rand(0, TAU);
+        p.swaySpeed = rand(0.4, 1.1);
+        p.rotation = 0;
+        p.alpha = 0.35 + 0.55 * p.depth;
+        p.fade = 1;
+      },
+      update(p, dt, width, height) {
+        p.phase += dt * p.swaySpeed;
+        p.y += p.speed * dt;
+        p.x += Math.cos(p.phase) * p.sway * dt;
+        return p.y < height + 20;
+      }
+    },
+
     sparkles: {
       count: 22,
       trace: traceSparkle,
@@ -255,6 +281,11 @@ const SpecialEventsEffects = (function () {
     ctx.stroke();
   }
 
+  // A soft round flake (the sprite's glow does the rest)
+  function traceSnowflake(ctx, r) {
+    ctx.arc(0, 0, r * 0.45, 0, TAU);
+  }
+
   function traceSparkle(ctx, r) {
     ctx.moveTo(0, -r);
     ctx.quadraticCurveTo(r * 0.12, -r * 0.12, r, 0);
@@ -321,12 +352,13 @@ const SpecialEventsEffects = (function () {
     const colors = readColors(canvas);
     const particles = [];
     effects.forEach(effect => {
+      const palette = effect.colors || colors;
       const sprites = {
-        crisp: colors.map(color => createSprite(effect, color, false)),
-        soft: colors.map(color => createSprite(effect, color, true))
+        crisp: palette.map(color => createSprite(effect, color, false)),
+        soft: palette.map(color => createSprite(effect, color, true))
       };
       for (let i = 0; i < Math.round(effect.count * density); i++) {
-        particles.push({ effect, sprites, color: Math.floor(Math.random() * colors.length) });
+        particles.push({ effect, sprites, color: Math.floor(Math.random() * palette.length) });
       }
     });
     const shapePx = SHAPE_RADIUS * 2;
