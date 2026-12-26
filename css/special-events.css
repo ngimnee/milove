@@ -705,6 +705,36 @@ body.special-event-open .floating-utilities-dock {
   animation: seBreathe 4s ease-in-out infinite alternate;
 }
 
+/* ── Bouquet stage (centerpiece: 'bouquet') ────────────────── */
+.se-galaxy.se-galaxy--bouquet {
+  width: min(94vw, 460px);
+  height: min(60vh, 500px);
+}
+
+.se-galaxy--bouquet::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 118%;
+  height: 92%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 105, 180, 0.2), rgba(155, 81, 224, 0.13) 45%, transparent 70%);
+  filter: blur(14px);
+  animation: seBreathe 4s ease-in-out infinite alternate;
+}
+
+.se-galaxy--bouquet .se-galaxy-canvas {
+  inset: -9% -6%;
+  width: 112%;
+  height: 118%;
+  -webkit-mask-image: linear-gradient(#0000, #000 9%, #000 93%, #0000), linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000);
+  mask-image: linear-gradient(#0000, #000 9%, #000 93%, #0000), linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
 /* ── Wide screens & landscape phones: photos beside the words ───────────── */
 
 @media (min-width: 900px), (min-width: 600px) and (max-height: 520px) and (orientation: landscape) {
@@ -723,6 +753,11 @@ body.special-event-open .floating-utilities-dock {
     --g-w: min(270px, 25vw, calc((100vh - 170px) * 0.62));
   }
 
+  .se-galaxy.se-galaxy--bouquet {
+    width: min(46vw, 520px);
+    height: min(78vh, 640px);
+  }
+
   .se-content {
     width: min(100%, 440px);
     align-items: flex-start;
@@ -737,6 +772,11 @@ body.special-event-open .floating-utilities-dock {
 
   .se-gate {
     gap: 12px;
+  }
+
+  /* The words are taller than the screen here: keep the flowers at the top, in view */
+  .se-galaxy--bouquet {
+    align-self: flex-start;
   }
 }
 
@@ -774,7 +814,8 @@ body.special-event-open .floating-utilities-dock {
   .se-galaxy-vortex::before,
   .se-galaxy-vortex::after,
   .se-galaxy-core,
-  .se-galaxy--tree::before {
+  .se-galaxy--tree::before,
+  .se-galaxy--bouquet::before {
     animation: none;
   }
 }

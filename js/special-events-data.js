@@ -21,6 +21,7 @@
    theme:  rose | rosegold | aurora | cosmos | blossom | lilac | noel | noel-ice  (css/special-events.css)
    particles: một hoặc nhiều trong hearts | petals | sparkles | snow | birthday (bánh kem, bóng bay, hộp quà)      burst: fireworks | hearts | null
    centerpiece: (tuỳ chọn) 'tree' = cây thông Noel (js/special-events-tree.js) thay cho trái tim + ảnh;
+                'bouquet' = bó hoa 3D (js/special-events-bouquet.js): theme 'lilac' → cẩm tú cầu, theme khác → hoa Sophia;
                 khi đó không cần images / feature. Bỏ trống = trái tim như mọi ngày khác.
    pillIcon: (tuỳ chọn) icon Font Awesome hai bên ngày trên con dấu, ví dụ 'snowflake' (mặc định: trái tim)
    duration: ms sau khi mở con dấu trước khi tự tiếp tục (null = chờ người xem bấm).
@@ -229,6 +230,7 @@ const SpecialEventsData = (function () {
     },
 
     // ── Quốc tế Phụ nữ (08/03) + Phụ nữ Việt Nam (20/10) — dùng chung một bộ ──
+    // (hiện chưa dùng: hai ngày này là bó hoa. Muốn hiện lại ảnh: xem mục 8/3 và 20/10 trong README)
     womensDay: {
       // Đúng theo thư mục womens-day của bạn: noi-bat.jpg là ảnh nổi bật, W01…W08 là 8 ảnh vòng theo thứ tự
       feature: IMAGES.emCafeDemBlazerDenBanGo,   // noi-bat.jpg · Em mặc blazer đen, ngồi cạnh bàn gỗ ở quán cafe ngoài trời buổi tối
@@ -441,12 +443,12 @@ const SpecialEventsData = (function () {
       priority: PRIORITY.HOLIDAY,
       date: WOMENS_DAY,
       theme: 'blossom',
+      centerpiece: 'bouquet',   // bó hoa Sophia, loài hoa của ngày tỏ tình
       particles: ['hearts', 'petals'],
-      feature: DAY_PHOTOS.womensDay.feature,
-      images: DAY_PHOTOS.womensDay.ring,
       music: { src: './sounds/just_the_way_you_are.mp3', volume: 0.55 },   // Just the Way You Are – Bruno Mars (dùng chung cho 8/3 và 20/10)
       duration: 55000,
       content: {
+        gate: 'Hôm nay, mọi bông hoa đều dành cho em…',
         label: 'Quốc tế Phụ nữ',
         prelude: [
           'Có những bông hoa không cần đợi mùa xuân…',
@@ -461,12 +463,12 @@ const SpecialEventsData = (function () {
       priority: PRIORITY.HOLIDAY,
       date: VIETNAMESE_WOMENS_DAY,
       theme: 'lilac',
+      centerpiece: 'bouquet',   // bó cẩm tú cầu, loài hoa của lòng biết ơn
       particles: ['hearts', 'petals'],
-      feature: DAY_PHOTOS.womensDay.feature,   // dùng chung bộ ảnh 8/3
-      images: DAY_PHOTOS.womensDay.ring,
       music: { src: './sounds/just_the_way_you_are.mp3', volume: 0.55 },   // Just the Way You Are – Bruno Mars (dùng chung file với 8/3)
       duration: 55000,
       content: {
+        gate: 'Hôm nay, anh muốn nói lời cảm ơn…',
         label: 'Ngày Phụ nữ Việt Nam',
         prelude: [
           'Hôm nay là một ngày thật dịu dàng…',

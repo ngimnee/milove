@@ -138,13 +138,12 @@ const SpecialEventsController = (function () {
     view.root.focus({ preventScroll: true });
   }
 
-  // The scene in the galaxy panel: the particle heart with its photos, or (centerpiece: 'tree')
-  // the Christmas tree. Both have the same { start, destroy } shape.
+  // The scene in the galaxy panel: the particle heart with its photos, or the event's own centerpiece
+  // ('tree' = the Christmas tree, 'bouquet' = flowers). All have the same { start, destroy } shape.
   function createCenterpiece(event, view, reducedMotion) {
     if (!view.galaxy) return null;
-    if (event.centerpiece === 'tree') {
-      return SpecialEventsTree.create(view.galaxy, { canvas: view.galaxyCanvas, reducedMotion, theme: event.theme });
-    }
+    const scene = { tree: SpecialEventsTree, bouquet: SpecialEventsBouquet }[event.centerpiece];
+    if (scene) return scene.create(view.galaxy, { canvas: view.galaxyCanvas, reducedMotion, theme: event.theme });
     return SpecialEventsHeart.create(view.galaxy, { canvas: view.galaxyCanvas, moons: view.moons, hero: view.hero, heroFocus: view.heroFocus, reducedMotion });
   }
 

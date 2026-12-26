@@ -20,6 +20,7 @@ const SpecialEventsRenderer = (function () {
   const GATE_TITLE_ID = 'special-event-gate-title';
   const TITLE_ID = 'special-event-title';
   const MAX_PHOTOS = 8;
+  const PHOTOLESS_STAGES = ['tree', 'bouquet']; // centerpieces drawn entirely by their own module
   const YEARS_TOKEN = /\{years\}/g;       // 1 → "1"
   const YEARS_2_TOKEN = /\{years2\}/g;    // 1 → "01"
   const DAYS_TOKEN = /\{days\}/g;
@@ -210,9 +211,9 @@ const SpecialEventsRenderer = (function () {
     const preludeLines = content.prelude.map(line => createPreludeLine(fill(line)));
     q('.se-prelude').append(...preludeLines);
 
-    // A tree needs no photos; the heart's galaxy only shows when there are some
-    const galaxy = event.centerpiece === 'tree'
-      ? createTreeStage()
+    // The tree and the bouquet need no photos; the heart's galaxy only shows when there are some
+    const galaxy = PHOTOLESS_STAGES.includes(event.centerpiece)
+      ? createPhotolessStage(event.centerpiece)
       : photos.length || feature ? createGalaxy(photos, feature) : null;
     if (galaxy) {
       card.insertBefore(galaxy.panel, q('.se-content'));
@@ -286,11 +287,11 @@ const SpecialEventsRenderer = (function () {
     return { panel, canvas, moons, hero: feature ? feature.img : null, heroFocus: feature ? feature.focus : null };
   }
 
-  // The Christmas tree's stage: the same panel, but no vortex disc and no photo ring, only a soft
-  // pool of light on the snow (CSS); SpecialEventsTree draws everything else on the canvas
-  function createTreeStage() {
+  // The stage of the Christmas tree or the bouquet: the same panel, but no vortex disc and no photo
+  // ring, only a soft pool of light (CSS); the scene's own module draws everything else on the canvas
+  function createPhotolessStage(kind) {
     const panel = document.createElement('div');
-    panel.className = 'se-galaxy se-galaxy--tree';
+    panel.className = `se-galaxy se-galaxy--${kind}`;
     panel.setAttribute('aria-hidden', 'true');
     const canvas = document.createElement('canvas');
     canvas.className = 'se-galaxy-canvas';
