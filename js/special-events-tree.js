@@ -1,20 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - CHRISTMAS TREE (one canvas, one turntable)
-   The centerpiece of an event with centerpiece: 'tree', in place of the
-   particle heart (SpecialEventsHeart), same contract: create(panel, options)
-   → { start, destroy }, same camera, turntable and drag-to-turn.
-
-   A cone of glowing points in four tiers, two light garlands spiralling up
-   it, fairy lights and baubles, and a small beating heart on top that turns
-   with the tree. It stands on a mound of soft snow with a short trunk;
-   round it lie gifts made of light (shaded faces, ribbon, bow), in three
-   groups of two plus one on its own, one of them tied with a heart.
-   On opening the lights switch on from the roots up, then the heart ignites.
-   A tap on the tree sends a wave of light up it and the heart beats hard.
-   Colours: the event's theme picks a palette (noel → emerald, noel-ice → ice).
-   Reduced motion: everything lit at once, no turning, shimmer or garland
-   runners; one still frame that only redraws while dragged by hand.
-   No photos: the day downloads no photo data at all.
    -------------------------------------------------------------------------- */
 
 const SpecialEventsTree = (function () {

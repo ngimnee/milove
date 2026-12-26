@@ -1,6 +1,5 @@
 /* --------------------------------------------------------------------------
    MEMORY BOOK - STORAGE MODULE
-   Handles persistence of album state (session scoped so closing tab resets to cover page)
    -------------------------------------------------------------------------- */
 
 const MemoryBookStorage = (function() {

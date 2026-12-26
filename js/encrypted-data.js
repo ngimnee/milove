@@ -1,17 +1,11 @@
 /* --------------------------------------------------------------------------
    ENCRYPTED DATA MODULE
-   Encrypted strings for the project: the album & gallery photos and the love letter.
-   The photos of the special days live in js/encrypted-special-data.js, which is
-   only downloaded on a special day.
 
    HOW TO USE:
    1. Open encrypt-tool.html in your browser (no server required).
    2. Images: drag & drop each one, click "Encrypt", then "Download JSON" and replace the values of ImageData below.
       (A photo used only on special days goes into js/encrypted-special-data.js instead.)
       Letter: use the "Lá thư" tab, then replace the LetterData block below.
-
-   KEY NAMING CONVENTION (ImageData):
-   Use the original filename without extension as the key.
    -------------------------------------------------------------------------- */
 
 const ImageData = {

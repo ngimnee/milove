@@ -1,7 +1,5 @@
 /* --------------------------------------------------------------------------
    FLOATING HEARTS PARTICLES CANVAS ENGINE
-   Each heart is a pre-rendered sprite (glow baked in), so a frame is only
-   drawImage calls: no shadowBlur per heart per frame. Driven by AmbientLoop.
    -------------------------------------------------------------------------- */
 
 const HeartsEngine = (function() {

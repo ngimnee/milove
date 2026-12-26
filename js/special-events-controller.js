@@ -1,21 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - CONTROLLER
-   Lifecycle of the one-day experience, played right after the loading screen
-   and before the intro:
-
-     init()   detect today's event, start loading its photos
-     start()  lock page → gate (a wax seal waiting to be tapped, hearts falling)
-     open()   the tap is the user gesture: special music starts, reveal plays
-     exit()   exit sequence + special music hands back to the background music.
-            It runs when the event's duration is up, GRACE_CLOSE_MS later if she
-            touched, dragged or scrolled the card meanwhile (or when she presses
-            a button / Esc)
-     destroy  kill timelines, particles & listeners, remove DOM, unlock page,
-              then hand over to the intro
-
-   On a normal day start() calls back immediately and nothing else happens.
-   Whatever goes wrong here (a typo in the config, an old browser), the page is
-   unlocked and the intro still follows: a special day may fail, the letter may not.
    -------------------------------------------------------------------------- */
 
 const SpecialEventsController = (function () {
@@ -25,6 +9,8 @@ const SpecialEventsController = (function () {
   // Everything behind the overlay: not focusable or clickable while it is open
   const BACKGROUND_SELECTORS = ['#main-content', '#floating-utilities-dock'];
   const BURST_SPREAD = { x: 0.9, y: 0.3 };
+  // When the birthday candle is blown out: a few fireworks over the top of the screen
+  const CANDLE_FIREWORKS = { count: 7, delay: 500, every: 420 };
   const HELD_CLASS = 'se-held';
   // Extra time once the event's own time is up, if she touched, dragged or scrolled the card meanwhile
   const GRACE_CLOSE_MS = 10000;
@@ -55,10 +41,10 @@ const SpecialEventsController = (function () {
     try {
       occurrence = SpecialEventsDetector.detect();
       if (occurrence) {
-        const { images = [], feature } = occurrence.event;
+        const { images = [], farImages = [], feature } = occurrence.event;
 
         // Photos not already in the main data file come from the special-days file
-        const keys = SpecialEventsRenderer.photoKeys([feature, ...images]);
+        const keys = SpecialEventsRenderer.photoKeys([feature, ...images, ...farImages]);
         if (keys.some(key => !ImageProvider.has(key))) {
           tasks.push(ImageProvider.loadData(SPECIAL_DATA_SRC).catch(err => console.warn(err.message)));
         }
@@ -112,19 +98,24 @@ const SpecialEventsController = (function () {
     preparedPhotos = [];
     preparedFeature = null;
 
+    const galaxy = createCenterpiece(event, view, reducedMotion);
+    const isJourney = Boolean(galaxy && galaxy.atOnce);
+
     const s = {
       event,
       view,
       reducedMotion,
       onComplete: done,
       listeners: new AbortController(),
-      effect: reducedMotion ? null : SpecialEventsEffects.create(view.canvas, event.particles),
-      galaxy: createCenterpiece(event, view, reducedMotion),
+      effect: reducedMotion || isJourney ? null   // the journey fills the screen: nothing falls in front of its photos
+        : SpecialEventsEffects.create(view.canvas, event.particles),
+      galaxy,
       sequence: null,
       exitSequence: null,
       isOpened: false,
       autoEnd: true,           // false once she has touched the card: it then gets GRACE_CLOSE_MS extra
       lastActivityAt: 0,       // her last touch
+      isTimeUp: false,         // the event's own time ran out
       graceFrom: null,         // when the event's own time ran out, if she had touched the card by then
       graceTimer: null,
       isExiting: false
@@ -138,14 +129,38 @@ const SpecialEventsController = (function () {
     view.root.focus({ preventScroll: true });
   }
 
-  // The scene in the galaxy panel: the particle heart with its photos, or (centerpiece: 'tree')
-  // the Christmas tree. Both have the same { start, destroy } shape.
+  // The scene in the galaxy panel: the particle heart with its photos, or the event's own centerpiece
+  // ('tree' = the Christmas tree, 'bouquet' = flowers, 'journey' = a full-screen flight through the photos).
+  // All have the same { start, destroy } shape. A journey that cannot run here leaves the heart in its place.
   function createCenterpiece(event, view, reducedMotion) {
     if (!view.galaxy) return null;
-    if (event.centerpiece === 'tree') {
-      return SpecialEventsTree.create(view.galaxy, { canvas: view.galaxyCanvas, reducedMotion, theme: event.theme });
+    if (event.centerpiece === 'journey') {
+      const journey = createJourney(event, view, reducedMotion);
+      if (journey) return journey;
     }
+    const scene = { tree: SpecialEventsTree, bouquet: SpecialEventsBouquet }[event.centerpiece];
+    if (scene) return scene.create(view.galaxy, { canvas: view.galaxyCanvas, reducedMotion, theme: event.theme });
     return SpecialEventsHeart.create(view.galaxy, { canvas: view.galaxyCanvas, moons: view.moons, hero: view.hero, heroFocus: view.heroFocus, reducedMotion });
+  }
+
+  function createJourney(event, view, reducedMotion) {
+    try {
+      return SpecialEventsJourney.create(view.root, {
+        photos: view.photos.filter(photo => !photo.failed),
+        thumbs: SpecialEventsRenderer.farPhotos(event.farImages),
+        before: view.canvas,
+        wish: event.content.wish,
+        onBlow: () => celebrate(view.root, event.burst),
+        theme: event.theme,
+        finale: event.finale,
+        reducedMotion
+      });
+    } catch (err) {
+      console.error('[SpecialEvents] The journey could not be built, showing the heart instead:', err);
+      view.root.classList.remove('se-journey');
+      view.root.querySelectorAll('.se-journey-canvas, .se-journey-hint').forEach(element => element.remove());
+      return null;
+    }
   }
 
   // The seal tap is a real user gesture, so the special music may start here
@@ -159,6 +174,7 @@ const SpecialEventsController = (function () {
     AudioEngine.unlockAudio(); // no-op if already unlocked; otherwise starts the track just chosen
 
     try {
+      if (s.galaxy && s.galaxy.atOnce) s.galaxy.start();
       s.sequence.kill();
       s.sequence = SpecialEventsAnimation.playReveal(view, {
         reducedMotion: s.reducedMotion,
@@ -267,6 +283,17 @@ const SpecialEventsController = (function () {
   // An event without a duration never gets here: it waits for her to press a button.
   function onTimeUp(s) {
     if (session !== s || s.isExiting) return;
+    s.isTimeUp = true;
+    // A journey running late still gets to show its words
+    const wait = s.galaxy && s.galaxy.timeLeft ? s.galaxy.timeLeft() : 0;
+    if (wait > 0) {
+      clearTimeout(s.graceTimer);
+      s.graceTimer = document.hidden ? null : setTimeout(() => {
+        s.graceTimer = null;
+        onTimeUp(s);
+      }, wait * 1000);
+      return;
+    }
     if (s.autoEnd) {
       exit();
       return;
@@ -299,6 +326,8 @@ const SpecialEventsController = (function () {
     } else if (s.graceFrom !== null) {
       s.graceFrom = performance.now();
       armGraceClose(s);
+    } else if (s.isTimeUp) {
+      onTimeUp(s);
     }
   }
 
@@ -331,8 +360,24 @@ const SpecialEventsController = (function () {
     const rect = anchor.getBoundingClientRect();
     const x = rect.left + rect.width / 2 + (Math.random() - 0.5) * rect.width * BURST_SPREAD.x;
     const y = rect.top + rect.height * (BURST_SPREAD.y - Math.random() * BURST_SPREAD.y);
+    burst(x, y, themeColors(root));
+  }
+
+  function themeColors(root) {
     const colors = getComputedStyle(root).getPropertyValue('--se-particles').split(',').map(c => c.trim()).filter(Boolean);
-    burst(x, y, colors.length ? colors : undefined);
+    return colors.length ? colors : undefined;
+  }
+
+  // Spread over a few seconds; stops by itself if she leaves meanwhile
+  function celebrate(root, kind) {
+    const burst = BURSTS[kind] || BURSTS.fireworks;
+    const colors = themeColors(root);
+    for (let i = 0; i < CANDLE_FIREWORKS.count; i++) {
+      setTimeout(() => {
+        if (!session || session.view.root !== root || session.isExiting) return;
+        burst(window.innerWidth * (0.12 + Math.random() * 0.76), window.innerHeight * (0.1 + Math.random() * 0.28), colors);
+      }, CANDLE_FIREWORKS.delay + i * CANDLE_FIREWORKS.every);
+    }
   }
 
   return { init, start };

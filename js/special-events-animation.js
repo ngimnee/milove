@@ -1,13 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - CHOREOGRAPHY (GSAP)
-   Gate:   the site dims, a wax seal rises with today's date, hearts start falling
-   Reveal: the seal breaks → a whisper or two → the love galaxy fades in and
-           starts turning (a starlight heart on a swirling disc, one turntable,
-           photos orbiting it) → the words arrive
-   Exit:   everything drifts toward the viewer and fades
-   Reduced motion keeps the same story with crossfades only (the galaxy stays
-   still, turned only by hand).
-   Without GSAP the finished layout is simply shown (CSS .se-static).
    -------------------------------------------------------------------------- */
 
 const SpecialEventsAnimation = (function () {

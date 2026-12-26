@@ -1,11 +1,5 @@
 /* --------------------------------------------------------------------------
-   AMBIENT LOOP - one animation clock for the background effects
-   (galaxy, floating hearts, sakura petals, meteors).
-     - Frame-rate independent: every effect gets the elapsed seconds, so a
-       120 Hz screen no longer runs it twice as fast as a 60 Hz one
-     - Pausable: while something nearly opaque covers the whole screen (the
-       letter) the background stops drawing instead of burning battery unseen
-     - Reduced motion: effects draw one still frame and never join the loop
+   AMBIENT LOOP - one animation clock for the background effects (galaxy, floating hearts, sakura petals, meteors).
    -------------------------------------------------------------------------- */
 
 const AmbientLoop = (function () {

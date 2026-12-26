@@ -1,12 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - "TODAY'S SEAL"
-   A chapter of the letter that only opens on its own date, before the intro.
-   It borrows the site's own pieces: the envelope's wax seal, the album's taped
-   photos, the letter paper, the gradient Cinzel titles and .btn-romantic.
-   The page content is hidden, but the site's galaxy, aurora and hearts keep
-   glowing behind a light tint. A theme only swaps the tokens below.
-   No full-screen backdrop-filter: the canvases underneath keep animating and
-   blurring over them is the costliest thing on phones.
    -------------------------------------------------------------------------- */
 
 .special-event {
@@ -705,6 +698,97 @@ body.special-event-open .floating-utilities-dock {
   animation: seBreathe 4s ease-in-out infinite alternate;
 }
 
+/* ── Bouquet stage (centerpiece: 'bouquet') ────────────────── */
+.se-galaxy.se-galaxy--bouquet {
+  width: min(94vw, 460px);
+  height: min(60vh, 500px);
+}
+
+.se-galaxy--bouquet::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 118%;
+  height: 92%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 105, 180, 0.2), rgba(155, 81, 224, 0.13) 45%, transparent 70%);
+  filter: blur(14px);
+  animation: seBreathe 4s ease-in-out infinite alternate;
+}
+
+.se-galaxy--bouquet .se-galaxy-canvas {
+  inset: -9% -6%;
+  width: 112%;
+  height: 118%;
+  -webkit-mask-image: linear-gradient(#0000, #000 9%, #000 93%, #0000), linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000);
+  mask-image: linear-gradient(#0000, #000 9%, #000 93%, #0000), linear-gradient(90deg, #0000, #000 8%, #000 92%, #0000);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* ── Journey (centerpiece: 'journey') ──────────────────── */
+.se-journey {
+  touch-action: none; /* a drag looks around */
+}
+
+.se-journey-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.se-journey .se-prelude {
+  top: 76%; /* below the star and the heart */
+}
+
+.se-journey .se-stage {
+  padding-top: 0;
+  touch-action: pan-y;
+  transition: opacity 1.4s ease;
+}
+
+/* !important: GSAP writes opacity and visibility inline on both */
+.se-journey:not(.is-told) .se-stage {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.se-journey .se-galaxy {
+  width: 1px;
+  height: 47vh;
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+.se-journey .se-galaxy * {
+  visibility: hidden !important;
+}
+
+.se-journey-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(9vh + env(safe-area-inset-bottom));
+  padding: 0 24px;
+  text-align: center;
+  font-family: var(--font-romantic);
+  font-size: clamp(1.5rem, 6vw, 2.1rem);
+  color: var(--accent-warm-white);
+  text-shadow: 0 0 18px var(--se-glow);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.se-journey-hint.is-on {
+  opacity: 1;
+}
+
 /* ── Wide screens & landscape phones: photos beside the words ───────────── */
 
 @media (min-width: 900px), (min-width: 600px) and (max-height: 520px) and (orientation: landscape) {
@@ -723,6 +807,25 @@ body.special-event-open .floating-utilities-dock {
     --g-w: min(270px, 25vw, calc((100vh - 170px) * 0.62));
   }
 
+  .se-galaxy.se-galaxy--bouquet {
+    width: min(46vw, 520px);
+    height: min(78vh, 640px);
+  }
+
+  .se-journey .se-galaxy {
+    width: 46%;
+    height: 60vh;
+  }
+
+  .se-journey .se-prelude {
+    top: 84%;
+  }
+
+  /* The words start below the progress bar and the buttons */
+  .se-journey .se-stage {
+    padding-top: calc(64px + env(safe-area-inset-top));
+  }
+
   .se-content {
     width: min(100%, 440px);
     align-items: flex-start;
@@ -737,6 +840,11 @@ body.special-event-open .floating-utilities-dock {
 
   .se-gate {
     gap: 12px;
+  }
+
+  /* The words are taller than the screen here: keep the flowers at the top, in view */
+  .se-galaxy--bouquet {
+    align-self: flex-start;
   }
 }
 
@@ -774,7 +882,8 @@ body.special-event-open .floating-utilities-dock {
   .se-galaxy-vortex::before,
   .se-galaxy-vortex::after,
   .se-galaxy-core,
-  .se-galaxy--tree::before {
+  .se-galaxy--tree::before,
+  .se-galaxy--bouquet::before {
     animation: none;
   }
 }

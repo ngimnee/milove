@@ -1,22 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - FLOATING HEART (one canvas, one turntable)
-   A heart made of thousands of tiny glowing points hovers over the swirling
-   disc: a dense puffy shell, shimmering and twinkling, with streaks of light
-   running along its contour, sparks diffusing off its edge, a halo of rings
-   under its tip and a heartbeat pulse. The photos fly out of the heart on
-   reveal and land along the disc's rim (stepping out and in), each on a small
-   ring of light; the one nearest the viewer takes the spotlight. Everything
-   is one rigid turntable: it turns by itself around the vertical axis, and
-   dragging left/right spins it by hand.
-
-   Points are projected by hand (turn around Y → tilt toward the camera →
-   perspective) and drawn as pre-rendered glow sprites with additive blending,
-   so no depth sorting is needed and a frame is only drawImage calls. Photos
-   stay real <img> elements, placed each frame from the same projection and
-   layered behind / in front of the canvas by depth. Colours come from the
-   theme's --se-heart-* tokens.
-   Reduced motion: no turning, shimmer or streaks — one still frame that only
-   redraws while the viewer drags it by hand.
    -------------------------------------------------------------------------- */
 
 const SpecialEventsHeart = (function () {

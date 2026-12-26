@@ -1,8 +1,5 @@
 /* --------------------------------------------------------------------------
    SHOOTING STAR & METEOR STREAKS CANVAS ENGINE
-   Driven by AmbientLoop (frame-rate independent). Meteors are only started
-   while the background is actually animating, so none pile up unseen while it
-   rests, and the canvas is cleared once, not every frame, when nothing flies.
    -------------------------------------------------------------------------- */
 
 const MeteorEngine = (function() {

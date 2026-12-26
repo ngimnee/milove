@@ -1,12 +1,5 @@
 /* --------------------------------------------------------------------------
    IMAGE PROVIDER MODULE
-   Public API for all consumers (Renderer, Gallery, Special Days, ...).
-   Responsibilities:
-     - Serve ObjectURLs on demand (cache-first): a photo is only decrypted when
-       something asks for it, never "all of them at startup"
-     - Prevent duplicate decryptions via an internal Map cache
-     - Download an extra data file (the special-day photos) only when it is needed
-     - Background preloading of the photos a screen will want soon
    -------------------------------------------------------------------------- */
 
 const ImageProvider = (function () {

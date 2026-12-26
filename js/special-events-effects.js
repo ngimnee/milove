@@ -1,16 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - AMBIENT PARTICLES
-   One canvas, one requestAnimationFrame loop, alive only while an event is on
-   screen. Several effects can share it (e.g. hearts + petals).
-   Every shape is pre-rendered once into small sprites — a crisp one for near
-   particles and a soft, out-of-focus one for far particles — so a frame is just
-   a few dozen drawImage calls and depth comes for free (no per-frame shadowBlur).
-   Colors come from the theme's --se-particles CSS variable.
-
-   To add an effect: add an entry to EFFECTS with count / (trace | paint) / spawn / update.
-   trace draws one silhouette (filled in a single colour); paint draws a small
-   multi-part picture (see the birthday treats). A name in ALIASES stands for
-   several effects, e.g. 'birthday' = cakes + balloons + gifts.
    -------------------------------------------------------------------------- */
 
 const SpecialEventsEffects = (function () {

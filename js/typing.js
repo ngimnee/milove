@@ -5,8 +5,7 @@
 const TypewriterEngine = (function() {
   'use strict';
 
-  // The letter text is not in the source: it lives AES-encrypted in js/encrypted-data.js
-  // (made with the "Lá thư" tab of encrypt-tool.html) and is decrypted once, on demand.
+  // The letter text is not in the source: it lives AES-encrypted in js/encrypted-data.js (made with the "Lá thư" tab of encrypt-tool.html) and is decrypted once, on demand.
   const LOAD_ERROR_TEXT = 'Không mở được lá thư lúc này. Em tải lại trang giúp anh nhé 💌';
 
   let letterContent = '';
