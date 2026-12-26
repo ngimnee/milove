@@ -1,20 +1,11 @@
 /* --------------------------------------------------------------------------
    LOVE MEMORY GALLERY & LIGHTBOX POPUP CONTROLLER
-   Images are loaded asynchronously via ImageProvider.
-   Gallery HTML uses data-image-key attributes instead of src paths.
    -------------------------------------------------------------------------- */
 
 const GalleryController = (function() {
   'use strict';
 
   let lightboxModal, lightboxImg, lightboxTitle, lightboxDesc, closeBtn;
-
-  /**
-   * Hydrates all gallery <img> elements by resolving their data-image-key
-   * through ImageProvider. Non-blocking — errors are logged silently.
-   * Called by app.js once the photos the first screen needs are in, so these
-   * downloads never slow the loading screen down.
-   */
   async function hydrateImages() {
     const galleryImgs = document.querySelectorAll('.gallery-img[data-image-key]');
 

@@ -1,7 +1,5 @@
 /* --------------------------------------------------------------------------
    SHARE - DOCK BUTTON & QR CARD MODAL
-   Opens a small dialog with the QR card (scan from another phone), a native
-   share-sheet button where supported, copy-link and download-card actions.
    -------------------------------------------------------------------------- */
 
 const ShareController = (function() {

@@ -1,16 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - RENDERER
-   Builds the shared layout from an event config and hands back element
-   references for the animation module:
-     gate  — a wax seal (the envelope's own motif) waiting to be tapped
-     card  — a love galaxy (a floating particle heart over a swirling disc,
-             photos along its rim, stepping out and in — drawn by SpecialEventsHeart), beside a
-             letter-paper card
-   Config text is only ever assigned through textContent.
-   Images: keys in ImageData (js/encrypted-data.js, and js/encrypted-special-data.js
-   on a special day) go through ImageProvider, which decrypts only the photos
-   asked for while the loading screen shows; anything else is treated as a
-   relative asset path.
    -------------------------------------------------------------------------- */
 
 const SpecialEventsRenderer = (function () {
@@ -112,7 +101,7 @@ const SpecialEventsRenderer = (function () {
    * are loading/decoded long before the reveal needs them.
    * @param {Array<string|{src: string, caption?: string}>} entries
    * @param {{ skip?: string|{src: string} }} options skip: an image to leave out (the featured one is not repeated on the ring)
-   * @returns {{ img: HTMLImageElement, caption: string, ready: Promise<void> }[]}
+   * @returns {{ img: HTMLImageElement, caption: string, focus: number[]|null, failed: boolean, ready: Promise<void> }[]}
    *   ready settles once the photo has loaded or failed (it never rejects), for the loading screen
    */
   function prepareImages(entries, { skip } = {}) {
@@ -126,7 +115,13 @@ const SpecialEventsRenderer = (function () {
       const img = new Image();
       img.alt = caption;
       img.decoding = 'async';
-      const ready = new Promise(resolve => {
+      const photo = { img, caption, focus, failed: false };
+      const fail = resolve => {
+        photo.failed = true;
+        img.remove();
+        resolve();
+      };
+      photo.ready = new Promise(resolve => {
         img.addEventListener('load', () => {
           applyFocus(img, focus);
           img.classList.add('is-loaded');
@@ -135,19 +130,38 @@ const SpecialEventsRenderer = (function () {
         // A missing file just leaves the moon's soft placeholder showing
         img.addEventListener('error', () => {
           console.warn(`[SpecialEvents] Image not found: "${src}"`);
-          img.remove();
-          resolve();
+          fail(resolve);
         }, { once: true });
         resolveSource(src)
           .then(url => { img.src = url; })
           .catch(err => {
             console.warn(`[SpecialEvents] Image "${src}" could not be decoded:`, err);
-            img.remove();
-            resolve();
+            fail(resolve);
           });
       });
-      return { img, caption, focus, ready };
+      return photo;
     });
+  }
+
+  /**
+   * The small extra photos of a journey, each loaded only when asked for
+   * @param {Array<string|{src: string, focus?: number[]}>} entries
+   * @returns {{ load: () => Promise<HTMLImageElement>, focus: number[]|null }[]}
+   */
+  function farPhotos(entries) {
+    return (entries || [])
+      .filter(Boolean)
+      .map(entry => (typeof entry === 'string' ? { src: entry } : entry))
+      .filter(({ src }) => hasImage(src))
+      .map(({ src, focus = null }) => ({
+        focus,
+        load: () => resolveSource(src).then(url => new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error(`[SpecialEvents] Image not found: "${src}"`));
+          img.src = url;
+        }))
+      }));
   }
 
   // A photo is shown in a round (square) frame with object-fit: cover, which keeps the middle and cuts the
@@ -241,6 +255,7 @@ const SpecialEventsRenderer = (function () {
       preludeLines,
       stage: q('.se-stage'),
       card,
+      photos: [...photos, feature].filter(Boolean),
       galaxy: galaxy ? galaxy.panel : null,
       moons: galaxy ? galaxy.moons : [],
       hero: galaxy ? galaxy.hero : null,
@@ -360,5 +375,5 @@ const SpecialEventsRenderer = (function () {
     return `${pad(day)} · ${pad(month)}`;
   }
 
-  return { prepareImages, photoKeys, render };
+  return { prepareImages, photoKeys, farPhotos, render };
 })();

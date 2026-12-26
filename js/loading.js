@@ -1,10 +1,5 @@
 /* --------------------------------------------------------------------------
    LOADING SCREEN & PRELOADER CONTROLLER
-   The percentage follows real work: the photos the first screen needs (on a
-   special day, that day's photos), counted as each one finishes. While one is
-   still downloading the bar inches toward the next step, so it never looks
-   frozen. The screen always stays a moment (it is part of the show) and never
-   longer than MAX_WAIT_MS: on a slow connection late photos fade in by themselves.
    -------------------------------------------------------------------------- */
 
 const LoadingController = (function() {

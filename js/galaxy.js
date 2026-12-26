@@ -1,8 +1,5 @@
 /* --------------------------------------------------------------------------
    THREE.JS 3D GALAXY & NEBULA STARFIELD ENGINE
-   Driven by AmbientLoop (frame-rate independent, rests while the letter is
-   open). Without Three.js or WebGL it falls back to 2D canvas stars; with
-   reduced motion it draws one still frame.
    -------------------------------------------------------------------------- */
 
 const GalaxyEngine = (function() {

@@ -1,6 +1,5 @@
 /* --------------------------------------------------------------------------
    MEMORY BOOK - STATE MODULE
-   Manages internal runtime state for the album experience
    -------------------------------------------------------------------------- */
 
 const MemoryBookState = (function() {

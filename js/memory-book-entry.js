@@ -1,6 +1,6 @@
 /* --------------------------------------------------------------------------
    MEMORY BOOK - ENTRY MODULE (FLOATING UTILITIES DOCK)
-   Manages the Floating Utilities Dock (🎵 Audio + 📖 Memory Book Entry)
+   Manages the Floating Utilities Dock (🎵 Audio + Memory Book Entry)
    -------------------------------------------------------------------------- */
 
 const MemoryBookEntry = (function() {

@@ -1,19 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - BOUQUET (Three.js)
-   The centerpiece of an event with centerpiece: 'bouquet', in place of the
-   particle heart (SpecialEventsHeart), same contract: create(panel, options)
-   → { start, destroy }.
-
-   Two bouquets, picked by the event's theme:
-     blossom → Sophia, the flower of the day they became a couple, in every
-               stage from bud to full bloom, with a few white tana
-     lilac   → hydrangea drifting from blue to lilac, under a clear film
-   Everything is built in code (petals, folded paper, ribbon), in small steps
-   while the seal is still on screen. On opening, two butterflies fly round from
-   the foot to the top: the paper appears in their wake and the flowers open.
-   Drag to turn it; let go and it turns back to face her.
-   Reduced motion: the finished bouquet, still, redrawn only while dragged.
-   No photos: the day downloads no photo data at all.
    -------------------------------------------------------------------------- */
 
 const SpecialEventsBouquet = (function () {

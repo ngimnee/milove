@@ -1,9 +1,5 @@
 /* --------------------------------------------------------------------------
    LUNAR CALENDAR (Vietnamese, UTC+7)
-   Solar → lunar date, after Hồ Ngọc Đức's astronomical algorithm. Used by the
-   special days to find Tết Nguyên Đán (1/1 âm), Rằm Trung thu (15/8 âm), ...
-   Not Intl's "chinese" calendar: that one follows China's UTC+8 midnight and is
-   a day off from the Vietnamese calendar in some years.
    -------------------------------------------------------------------------- */
 
 const LunarCalendar = (function () {

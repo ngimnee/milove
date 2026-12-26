@@ -1,11 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - DETECTOR
-   Decides which event (if any) belongs to today, using the browser's local
-   calendar date only (never UTC), so 00:05 on 20/10 in Vietnam is 20/10.
-
-   Debug (read from the URL on every load, never stored):
-     ?specialEvent=valentine     force one event by id, ignoring its date/enabled flag
-     ?specialDate=2027-02-14     pretend today is that date (also MM-DD) and run normal detection
    -------------------------------------------------------------------------- */
 
 const SpecialEventsDetector = (function () {

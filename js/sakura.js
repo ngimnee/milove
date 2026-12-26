@@ -1,7 +1,5 @@
 /* --------------------------------------------------------------------------
    FALLING SAKURA (CHERRY BLOSSOM) PETALS CANVAS ENGINE
-   One pre-rendered petal sprite (gradient included) drawn with a transform,
-   instead of a new gradient per petal per frame. Driven by AmbientLoop.
    -------------------------------------------------------------------------- */
 
 const SakuraEngine = (function() {

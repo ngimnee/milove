@@ -1,36 +1,6 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - DATA (nơi duy nhất cần chỉnh)
    Mỗi object trong `events` là một "chương" chỉ mở đúng ngày của nó, ngay sau màn loading và trước lời dẫn "Có những lời...".
-   Thêm ngày mới = thêm một object, không cần sửa code ở file khác.
-
-   date:
-     { lunar: { month: 8, day: 15 } }     → ngày âm lịch (Việt Nam), lặp lại mỗi năm
-     { daysSince: date, milestones: [365, 1000] } → đúng ngày thứ N kể từ `date` (dùng {days} trong chữ)
-     { month: 2, day: 14 }                → lặp lại mỗi năm
-     { year: 2027, month: 1, day: 1 }     → chỉ đúng ngày đó
-     { since: new Date(2026, 2, 17) }     → mỗi năm kể từ năm sau; dùng {years} (1) hoặc {years2} (01) trong chữ
-     null                                 → chưa cấu hình, event tự tắt
-   images: ảnh thò ra thụt vào dọc mép đĩa, xoay cùng trái tim (tối đa 8).
-           featuring(A, B) = A, B trước rồi tới mọi ảnh còn lại trong PHOTOS.
-           Dùng PHOTOS bên dưới, hoặc { src: './assets/special-events/<id>/photo.webp', caption: '...' }.
-           src là key trong js/encrypted-special-data.js hoặc js/encrypted-data.js (ảnh đã mã hóa) hoặc đường dẫn tương đối.
-   feature: ảnh nổi bật của ngày đó (tuỳ chọn): ảnh được cắt theo hình trái tim, là phần thân của tim:
-            xoay, đập và sáng cùng tim (hiện dần ngay sau khi các ảnh trên vòng đáp xuống), không có chú thích. Dùng PHOTOS hoặc { src, caption }.
-            Ảnh này không lặp lại trên vòng. null = không có.
-   music:  null (giữ nhạc nền) hoặc { src: './assets/special-events/<id>/music.mp3', volume: 0.6 }
-   theme:  rose | rosegold | aurora | cosmos | blossom | lilac | noel | noel-ice  (css/special-events.css)
-   particles: một hoặc nhiều trong hearts | petals | sparkles | snow | birthday (bánh kem, bóng bay, hộp quà)      burst: fireworks | hearts | null
-   centerpiece: (tuỳ chọn) 'tree' = cây thông Noel (js/special-events-tree.js) thay cho trái tim + ảnh;
-                'bouquet' = bó hoa 3D (js/special-events-bouquet.js): theme 'lilac' → cẩm tú cầu, theme khác → hoa Sophia;
-                khi đó không cần images / feature. Bỏ trống = trái tim như mọi ngày khác.
-   pillIcon: (tuỳ chọn) icon Font Awesome hai bên ngày trên con dấu, ví dụ 'snowflake' (mặc định: trái tim)
-   duration: ms sau khi mở con dấu trước khi tự tiếp tục (null = chờ người xem bấm).
-             Có nhạc riêng thì đặt = độ dài file trừ ~3 giây (để nhạc kịp nhỏ dần rồi chuyển
-             về nhạc nền). Nhạc ngắn hơn ~50 giây thì giữ nguyên độ dài; dài hơn thì đặt tối đa
-             ~55000 (không cần cắt file: tới lúc đó nhạc tự nhỏ dần rồi chuyển về màn hình chính).
-             Nếu có chạm/kéo/cuộn thì thiệp ở lại thêm 10 giây sau thời lượng này rồi mới tự đóng.
-             Luôn có nút Bỏ qua / Tâm Thư.
-   priority: trùng ngày thì event có priority cao nhất được chọn
    -------------------------------------------------------------------------- */
 
 const SpecialEventsData = (function () {
@@ -81,75 +51,63 @@ const SpecialEventsData = (function () {
   //   src   = key trong js/encrypted-special-data.js hoặc js/encrypted-data.js (cùng tên, ghi chú ngày dùng nằm ngay trên mỗi ảnh ở file đó)
   //   focus = [x, y] tâm chủ thể trong ảnh, từ 0 đến 1 (x: trái→phải, y: trên→dưới). Khi ảnh bị cắt cho vừa
   //           hình tròn hoặc hình trái tim, khung cắt luôn ôm quanh điểm này nên mặt/người không bị cắt mất.
+  //           Thêm số thứ ba để phóng ảnh to hơn quanh điểm đó khi người trong ảnh nhỏ, ví dụ [0.5, 0.6, 1.3]
+  //           (chỉ có tác dụng ở chuyến bay 'journey').
   //   (không có caption nên không hiện chữ dưới ảnh; muốn có thì thêm caption: '...')
   //
   // DAY_PHOTOS: bộ ảnh của TỪNG NGÀY. feature = ảnh trong thân trái tim, ring = 8 ảnh xoay quanh (theo thứ tự).
   // ══════════════════════════════════════════════════════════════════════════
   const IMAGES = {
     // ── Ảnh của em ──
-    // Em đeo kính tròn, selfie cận mặt, anh áp sát phía sau
     emDeoKinhSelfieOmAnh: { src: 'em-deo-kinh-selfie-om-anh', focus: [0.5, 0.5] },
-    // Bó hoa hồng sophia ngày tỏ tình, em ôm hoa (ảnh đã có sẵn trong album)
     boHoaToTinh: { src: 'bo-hoa-to-tinh', focus: [0.5, 0.5] },
-    // Em trong studio, nền nâu có các ngôi sao xanh, đặt ngón tay lên môi
     emStudioNenSaoChamMoi: { src: 'em-studio-nen-sao-cham-moi', focus: [0.5, 0.45] },
-    // Em selfie, ôm bó hoa cẩm chướng hồng
     emSelfieBoHoaCamChuong: { src: 'em-selfie-bo-hoa-cam-chuong', focus: [0.5, 0.32] },
-    // Em đứng nghiêng cạnh bức tường phủ lá xanh, ôm bó hoa hồng (lần chụp 1)
     emTuongLaBoHoaHongLan1: { src: 'em-tuong-la-bo-hoa-hong-lan-1', focus: [0.55, 0.55] },
-    // Em trong studio nền nâu có sao xanh, chụm hai ngón tay trước ngực
     emStudioNenSaoChiHaiNgonTay: { src: 'em-studio-nen-sao-chi-hai-ngon-tay', focus: [0.5, 0.5] },
-    // Em mặc blazer đen, ngồi cạnh bàn gỗ ở quán cafe ngoài trời buổi tối
-    emCafeDemBlazerDenBanGo: { src: 'em-cafe-dem-blazer-den-ban-go', focus: [0.5, 0.5] },
-    // Em selfie với sticker Doraemon, đang uống trà sữa
+    emCafeDemBlazerDenBanGo: { src: 'em-cafe-dem-blazer-den-ban-go', focus: [0.5, 0.5, 1.3] },
     emSelfieStickerDoraemon: { src: 'em-selfie-sticker-doraemon', focus: [0.5, 0.45] },
-    // Em mặc áo xanh ngọc, ngồi bên bàn cafe có nắng
     emAoXanhNgocCafeNang: { src: 'em-ao-xanh-ngoc-cafe-nang', focus: [0.52, 0.5] },
-    // Em mặc váy trắng, ngồi cạnh kệ gốm và hoa nhiều màu
-    emVayTrangGocGomHoa: { src: 'em-vay-trang-goc-gom-hoa', focus: [0.55, 0.5] },
-    // Em đứng nghiêng cạnh bức tường phủ lá xanh, ôm bó hoa hồng (lần chụp 2)
+    emVayTrangGocGomHoa: { src: 'em-vay-trang-goc-gom-hoa', focus: [0.55, 0.52, 1.3] },
     emTuongLaBoHoaHongLan2: { src: 'em-tuong-la-bo-hoa-hong-lan-2', focus: [0.55, 0.55] },
-    // Em mặc blazer đen, ngồi trên sofa ở quán cafe cổ điển
     emNgoiSofaCafeBlazerDen: { src: 'em-ngoi-sofa-cafe-blazer-den', focus: [0.52, 0.5] },
-    // Em mặc áo xanh nhạt dài, đeo kính râm, ngồi trên ban công gỗ có chậu cây
     emAoXanhNhatBanCongGo: { src: 'em-ao-xanh-nhat-ban-cong-go', focus: [0.5, 0.4] },
-    // Em trong studio nền nâu có sao xanh, hai tay chụm dưới cằm
     emStudioNenSaoHaiTayDuoiCam: { src: 'em-studio-nen-sao-hai-tay-duoi-cam', focus: [0.5, 0.5] },
-    // Em mặc áo xanh ngọc, giơ chữ V bên bàn ăn
     emAoXanhNgocChuVQuanAn: { src: 'em-ao-xanh-ngoc-chu-v-quan-an', focus: [0.5, 0.5] },
-    // Em ngồi bên cửa sổ quán cafe, hai bên là bình hoa ly hồng
     emNgoiCuaSoCafeHoaLy: { src: 'em-ngoi-cua-so-cafe-hoa-ly', focus: [0.5, 0.65] },
-    // Em selfie cận mặt, tóc đen dài, mặc váy đen hoa trắng, tay chống má
     emSelfieCanMatVayDenHoaTrang: { src: 'em-selfie-can-mat-vay-den-hoa-trang', focus: [0.5, 0.4] },
-    // Em selfie đắp mặt nạ tím, quấn khăn trên đầu, ôm chú cún trắng, có sticker
     emSelfieMatNaTimOmCunTrang: { src: 'em-selfie-mat-na-tim-om-cun-trang', focus: [0.5, 0.45] },
-    // Ảnh dọc ghép đôi hai khung: em ngồi bên cửa sổ quán cafe có hoa ly hồng, viền đen ở trên và dưới
     emNgoiCuaSoCafeHoaLyGhepDoi: { src: 'em-ngoi-cua-so-cafe-hoa-ly-ghep-doi', focus: [0.5, 0.33] },
+    // ── Ảnh của em: áo dài trắng và Noel 2026 ──
+    // Em mặc áo dài trắng, ngồi dưới cành hoa anh đào, tay cầm túi hoa lan trắng
+    emAoDaiTrangCanhHoaDao: { src: 'em-ao-dai-trang-canh-hoa-dao', focus: [0.51, 0.64, 1.45] },
+    // Em mặc áo dài trắng, cầm quạt ren, cúi mặt cười nhẹ
+    emAoDaiTrangCamQuat: { src: 'em-ao-dai-trang-cam-quat', focus: [0.53, 0.46, 1.3] },
+    // Em mặc áo dài trắng, tựa tay lên bàn gỗ cạnh bình hoa
+    emAoDaiTrangBenBinhHoa: { src: 'em-ao-dai-trang-ben-binh-hoa', focus: [0.6, 0.535, 1.3] },
+    // Em mặc áo dài trắng, đứng nghiêng ngắm tranh trong phòng tranh
+    emAoDaiTrangNgamTranh: { src: 'em-ao-dai-trang-ngam-tranh', focus: [0.4, 0.63, 1.5] },
+    // Em ôm gấu bông trước vòng nguyệt quế và cây thông Noel (ảnh ngang)
+    emNoelOmGauBongNgang: { src: 'em-noel-om-gau-bong-ngang', focus: [0.53, 0.6, 1.6] },
+    // Em ngồi ôm gấu bông cạnh cây thông Noel, cài kẹp bông tuyết (ảnh dọc)
+    emNoelOmGauBongCayThong: { src: 'em-noel-om-gau-bong-cay-thong', focus: [0.47, 0.6, 1.6] },
+    // Em ngồi cạnh cây thông Noel thắt nơ hồng
+    emNoelCayThongNoHong: { src: 'em-noel-cay-thong-no-hong', focus: [0.59, 0.6, 1.5] },
+    // Em cầm máy ảnh trước cửa quán trang trí Noel, cạnh cây nấm đỏ
+    emNoelCamMayAnh: { src: 'em-noel-cam-may-anh', focus: [0.5, 0.606, 1.6] },
     // ── Ảnh của anh ──
-    // Anh ngồi trên sofa trong quán cafe phong cách cổ điển, cạnh đèn đứng
-    anhNgoiSofaCafeCoDien: { src: 'anh-ngoi-sofa-cafe-co-dien', focus: [0.55, 0.68] },
-    // Anh đeo kính râm, ngồi trên tảng đá lớn dưới bóng cây cạnh nước
-    anhNgoiDaLonDeoKinhRam: { src: 'anh-ngoi-da-lon-deo-kinh-ram', focus: [0.5, 0.55] },
-    // Anh đứng tựa lan can gỗ, ngắm núi đá vôi phủ cây xanh
-    anhDungNgamNuiDaVoi: { src: 'anh-dung-ngam-nui-da-voi', focus: [0.5, 0.62] },
-    // Anh selfie trong ánh sáng tối, mặc áo khoác đen
+    anhNgoiSofaCafeCoDien: { src: 'anh-ngoi-sofa-cafe-co-dien', focus: [0.55, 0.68, 1.5] },
+    anhNgoiDaLonDeoKinhRam: { src: 'anh-ngoi-da-lon-deo-kinh-ram', focus: [0.5, 0.55, 1.35] },
+    anhDungNgamNuiDaVoi: { src: 'anh-dung-ngam-nui-da-voi', focus: [0.5, 0.62, 1.3] },
     anhSelfieAoKhoacDen: { src: 'anh-selfie-ao-khoac-den', focus: [0.5, 0.4] },
-    // Anh mặc áo sọc đen trắng, ngồi đọc sách ở quán cafe ngoài trời buổi tối
     anhDocSachCafeBanDem: { src: 'anh-doc-sach-cafe-ban-dem', focus: [0.46, 0.5] },
     // ── Ảnh của hai đứa (và hình ảnh chung) ──
-    // Hai đứa chụp gương vòm khung gỗ, anh ôm em từ phía sau
     haiDuaGuongVomGoAnhOmEm: { src: 'hai-dua-guong-vom-go-anh-om-em', focus: [0.5, 0.5] },
-    // Hai đứa trong photobooth, anh hôn má em, em đeo kính và giơ chữ V
     haiDuaPhotoboothAnhHonEmChuV: { src: 'hai-dua-photobooth-anh-hon-em-chu-v', focus: [0.5, 0.5] },
-    // Hai đứa trong photobooth, anh hôn má em, em nhắm mắt cười
     haiDuaPhotoboothAnhHonEmNhamMat: { src: 'hai-dua-photobooth-anh-hon-em-nham-mat', focus: [0.5, 0.5] },
-    // Hai bàn tay giơ chữ V đặt trên chân, ghép đôi hai khung
     haiBanTayChuVChongLenNhau: { src: 'hai-ban-tay-chu-v-chong-len-nhau', focus: [0.5, 0.3] },
-    // Hai đứa chụp gương có hình trang trí Noel vẽ trên kính, trong quán cafe
     haiDuaGuongNoelCafe: { src: 'hai-dua-guong-noel-cafe', focus: [0.5, 0.52] },
-    // Hai bàn tay ghép hình trái tim trước hai tháp phát sáng bên hồ, ban đêm
     haiBanTayGhepTraiTimThapDen: { src: 'hai-ban-tay-ghep-trai-tim-thap-den', focus: [0.5, 0.5] },
-    // Hai đứa chụp gương vòm khung gỗ (toàn thân), anh ôm em từ phía sau
     haiDuaGuongVomGoToanThan: { src: 'hai-dua-guong-vom-go-toan-than', focus: [0.5, 0.4] }
   };
 
@@ -200,32 +158,85 @@ const SpecialEventsData = (function () {
     },
 
     // ── Sinh nhật em (27/12) ──
+    // Máy quay dừng ở 8 ảnh trong ring rồi tới feature: cả 9 đều là ảnh một mình em
     birthdayEm: {
       feature: IMAGES.emStudioNenSaoChamMoi,   // Em trong studio, nền nâu có các ngôi sao xanh, đặt ngón tay lên môi
       ring: [
-        IMAGES.emStudioNenSaoChiHaiNgonTay,   // 1. Em trong studio nền nâu có sao xanh, chụm hai ngón tay trước ngực
-        IMAGES.emStudioNenSaoHaiTayDuoiCam,   // 2. Em trong studio nền nâu có sao xanh, hai tay chụm dưới cằm
+        IMAGES.emAoDaiTrangCanhHoaDao,   // 1. Em mặc áo dài trắng, ngồi dưới cành hoa anh đào, tay cầm túi hoa lan trắng
+        IMAGES.emNoelOmGauBongCayThong,   // 2. Em ngồi ôm gấu bông cạnh cây thông Noel, cài kẹp bông tuyết (ảnh dọc)
         IMAGES.emVayTrangGocGomHoa,   // 3. Em mặc váy trắng, ngồi cạnh kệ gốm và hoa nhiều màu
-        IMAGES.emAoXanhNgocCafeNang,   // 4. Em mặc áo xanh ngọc, ngồi bên bàn cafe có nắng
-        IMAGES.emCafeDemBlazerDenBanGo,   // 5. Em mặc blazer đen, ngồi cạnh bàn gỗ ở quán cafe ngoài trời buổi tối
-        IMAGES.emSelfieStickerDoraemon,   // 6. Em selfie với sticker Doraemon, đang uống trà sữa
-        IMAGES.haiDuaGuongVomGoAnhOmEm,   // 7. Hai đứa chụp gương vòm khung gỗ, anh ôm em từ phía sau
-        IMAGES.haiDuaGuongNoelCafe   // 8. Hai đứa chụp gương có hình trang trí Noel vẽ trên kính, trong quán cafe
+        IMAGES.emNoelCamMayAnh,   // 4. Em cầm máy ảnh trước cửa quán trang trí Noel, cạnh cây nấm đỏ
+        IMAGES.emAoDaiTrangBenBinhHoa,   // 5. Em mặc áo dài trắng, tựa tay lên bàn gỗ cạnh bình hoa
+        IMAGES.emAoXanhNgocCafeNang,   // 6. Em mặc áo xanh ngọc, ngồi bên bàn cafe có nắng
+        IMAGES.emNoelCayThongNoHong,   // 7. Em ngồi cạnh cây thông Noel thắt nơ hồng
+        IMAGES.emCafeDemBlazerDenBanGo   // 8. Em mặc blazer đen, ngồi cạnh bàn gỗ ở quán cafe ngoài trời buổi tối
+      ],
+      // Ảnh nhỏ trôi ở xa trong thiên hà (tối đa 36), không trùng với 9 ảnh trên
+      far: [
+        IMAGES.emAoDaiTrangCamQuat,
+        IMAGES.emSelfieStickerDoraemon,
+        IMAGES.emTuongLaBoHoaHongLan1,
+        IMAGES.haiDuaGuongNoelCafe,
+        IMAGES.emStudioNenSaoChiHaiNgonTay,
+        IMAGES.emAoXanhNhatBanCongGo,
+        IMAGES.emNoelOmGauBongNgang,
+        IMAGES.haiDuaPhotoboothAnhHonEmChuV,
+        IMAGES.emSelfieBoHoaCamChuong,
+        IMAGES.emAoDaiTrangNgamTranh,
+        IMAGES.emNgoiSofaCafeBlazerDen,
+        IMAGES.emDeoKinhSelfieOmAnh,
+        IMAGES.emNgoiCuaSoCafeHoaLy,
+        IMAGES.haiDuaGuongVomGoAnhOmEm,
+        IMAGES.emSelfieCanMatVayDenHoaTrang,
+        IMAGES.boHoaToTinh,
+        IMAGES.emStudioNenSaoHaiTayDuoiCam,
+        IMAGES.haiBanTayGhepTraiTimThapDen,
+        IMAGES.emAoXanhNgocChuVQuanAn,
+        IMAGES.emTuongLaBoHoaHongLan2,
+        IMAGES.haiDuaPhotoboothAnhHonEmNhamMat,
+        IMAGES.emSelfieMatNaTimOmCunTrang,
+        IMAGES.haiDuaGuongVomGoToanThan,
+        IMAGES.emNgoiCuaSoCafeHoaLyGhepDoi,
+        IMAGES.haiBanTayChuVChongLenNhau
       ]
     },
 
     // ── Sinh nhật anh (22/1) ──
+    // Mới có 5 ảnh một mình anh nên xen 4 ảnh hai đứa; có thêm ảnh anh thì thay vào các dòng haiDua… / haiBanTay…
     birthdayAnh: {
       feature: IMAGES.anhNgoiSofaCafeCoDien,   // Anh ngồi trên sofa trong quán cafe phong cách cổ điển, cạnh đèn đứng
       ring: [
         IMAGES.anhDungNgamNuiDaVoi,   // 1. Anh đứng tựa lan can gỗ, ngắm núi đá vôi phủ cây xanh
-        IMAGES.anhDocSachCafeBanDem,   // 2. Anh mặc áo sọc đen trắng, ngồi đọc sách ở quán cafe ngoài trời buổi tối
-        IMAGES.anhNgoiDaLonDeoKinhRam,   // 3. Anh đeo kính râm, ngồi trên tảng đá lớn dưới bóng cây cạnh nước
-        IMAGES.anhSelfieAoKhoacDen,   // 4. Anh selfie trong ánh sáng tối, mặc áo khoác đen
-        IMAGES.haiDuaGuongVomGoAnhOmEm,   // 5. Hai đứa chụp gương vòm khung gỗ, anh ôm em từ phía sau
-        IMAGES.haiDuaGuongNoelCafe,   // 6. Hai đứa chụp gương có hình trang trí Noel vẽ trên kính, trong quán cafe
-        IMAGES.haiDuaPhotoboothAnhHonEmNhamMat,   // 7. Hai đứa trong photobooth, anh hôn má em, em nhắm mắt cười
+        IMAGES.haiDuaGuongVomGoAnhOmEm,   // 2. Hai đứa chụp gương vòm khung gỗ, anh ôm em từ phía sau
+        IMAGES.anhDocSachCafeBanDem,   // 3. Anh mặc áo sọc đen trắng, ngồi đọc sách ở quán cafe ngoài trời buổi tối
+        IMAGES.haiDuaGuongNoelCafe,   // 4. Hai đứa chụp gương có hình trang trí Noel vẽ trên kính, trong quán cafe
+        IMAGES.anhNgoiDaLonDeoKinhRam,   // 5. Anh đeo kính râm, ngồi trên tảng đá lớn dưới bóng cây cạnh nước
+        IMAGES.haiDuaPhotoboothAnhHonEmNhamMat,   // 6. Hai đứa trong photobooth, anh hôn má em, em nhắm mắt cười
+        IMAGES.anhSelfieAoKhoacDen,   // 7. Anh selfie trong ánh sáng tối, mặc áo khoác đen
         IMAGES.haiBanTayGhepTraiTimThapDen   // 8. Hai bàn tay ghép hình trái tim trước hai tháp phát sáng bên hồ, ban đêm
+      ],
+      // Ảnh nhỏ trôi ở xa: hai đứa và em, "món quà lớn nhất của anh"
+      far: [
+        IMAGES.haiDuaPhotoboothAnhHonEmChuV,
+        IMAGES.emAoDaiTrangBenBinhHoa,
+        IMAGES.emNoelCamMayAnh,
+        IMAGES.emStudioNenSaoChamMoi,
+        IMAGES.haiDuaGuongVomGoToanThan,
+        IMAGES.emVayTrangGocGomHoa,
+        IMAGES.emSelfieBoHoaCamChuong,
+        IMAGES.emNoelOmGauBongCayThong,
+        IMAGES.emDeoKinhSelfieOmAnh,
+        IMAGES.emAoXanhNgocCafeNang,
+        IMAGES.emTuongLaBoHoaHongLan1,
+        IMAGES.emAoDaiTrangCanhHoaDao,
+        IMAGES.haiBanTayChuVChongLenNhau,
+        IMAGES.emCafeDemBlazerDenBanGo,
+        IMAGES.emSelfieStickerDoraemon,
+        IMAGES.emAoDaiTrangNgamTranh,
+        IMAGES.boHoaToTinh,
+        IMAGES.emNoelCayThongNoHong,
+        IMAGES.emAoXanhNhatBanCongGo,
+        IMAGES.emNgoiCuaSoCafeHoaLy
       ]
     },
 
@@ -356,12 +367,14 @@ const SpecialEventsData = (function () {
       priority: PRIORITY.BIRTHDAY,
       date: BIRTHDAY_EM,
       theme: 'rosegold',
-      particles: ['hearts', 'sparkles', 'birthday'],
+      centerpiece: 'journey',   // chuyến bay qua thiên hà ảnh, rồi bánh kem và thổi nến
+      particles: ['hearts', 'sparkles', 'birthday'],   // chỉ dùng khi máy không chạy được 3D (quay về trái tim)
       burst: 'fireworks',
       feature: DAY_PHOTOS.birthdayEm.feature,
       images: DAY_PHOTOS.birthdayEm.ring,
-      music: { src: './sounds/happy-birthday.mp3', volume: 0.6 },   // 44 giây
-      duration: 41000,
+      farImages: DAY_PHOTOS.birthdayEm.far,
+      music: { src: './sounds/happy-birthday.mp3', volume: 0.6 },   // 44 giây, hết thì phát lại từ đầu
+      duration: 56000,   // không chạm thì nến tự tắt ở giây ~39, còn ~16 giây để đọc lời chúc
       content: {
         gate: 'Hôm nay là ngày của em…',
         label: 'Sinh nhật em',
@@ -369,8 +382,9 @@ const SpecialEventsData = (function () {
           'Có một ngôi sao chỉ sáng rực vào hôm nay…',
           'Ngôi sao ấy mang tên em.'
         ],
-        title: 'Chúc mừng sinh nhật em',
-        message: 'Cảm ơn vũ trụ vì ngày này đã mang em đến với thế giới — và đến với anh.\nTuổi mới, anh chúc iu thật nhiều sức khỏe và sự xinh đẹp, thật nhiều niềm vui và thật nhiều lý do để cười.\nCòn anh, chỉ mong được ở cạnh em trong thật nhiều sinh nhật nữa.'
+        wish: 'Ước một điều, rồi chạm để thổi nến',   // hiện khi nến cháy
+        title: 'Chúc mừng sinh nhật Chíp',
+        message: 'Cảm ơn vũ trụ vì ngày này năm ấy đã mang em đến với thế giới — và đến với anh.\nTuổi mới, anh chúc Chípiu thật nhiều sức khỏe, thật nhiều niềm vui, ngày càng xinh đẹp và luôn có lý do để cười.\nCòn anh, chỉ mong được ở cạnh em trong thật nhiều sinh nhật nữa.'
       }
     },
     {
@@ -378,19 +392,22 @@ const SpecialEventsData = (function () {
       priority: PRIORITY.BIRTHDAY,
       date: BIRTHDAY_ANH,
       theme: 'aurora',
-      particles: ['hearts', 'sparkles', 'birthday'],
+      centerpiece: 'journey',   // giống sinh nhật em, đổi sang tông xanh băng
+      particles: ['hearts', 'sparkles', 'birthday'],   // chỉ dùng khi máy không chạy được 3D (quay về trái tim)
       burst: 'fireworks',
       feature: DAY_PHOTOS.birthdayAnh.feature,
       images: DAY_PHOTOS.birthdayAnh.ring,
+      farImages: DAY_PHOTOS.birthdayAnh.far,
       // Cùng file "happy-birthday.mp3" với sinh nhật em — đổi đường dẫn nếu muốn bài khác.
       music: { src: './sounds/happy-birthday.mp3', volume: 0.6 },
-      duration: 41000,
+      duration: 56000,
       content: {
         label: 'Sinh nhật anh',
         prelude: [
           'Hôm nay là sinh nhật anh…',
           'Và món quà anh mong nhất đang đọc những dòng này.'
         ],
+        wish: 'Chạm để thổi nến giúp anh nhé',
         title: 'Món quà lớn nhất của anh',
         message: 'Không cần bánh kem thật to hay thật nhiều nến.\nChỉ cần hôm nay em ghé qua đây và mỉm cười một chút, sinh nhật của anh đã trọn vẹn rồi.\nCảm ơn em vì đã ở đây.'
       }

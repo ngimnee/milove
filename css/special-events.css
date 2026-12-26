@@ -1,12 +1,5 @@
 /* --------------------------------------------------------------------------
    SPECIAL DAYS - "TODAY'S SEAL"
-   A chapter of the letter that only opens on its own date, before the intro.
-   It borrows the site's own pieces: the envelope's wax seal, the album's taped
-   photos, the letter paper, the gradient Cinzel titles and .btn-romantic.
-   The page content is hidden, but the site's galaxy, aurora and hearts keep
-   glowing behind a light tint. A theme only swaps the tokens below.
-   No full-screen backdrop-filter: the canvases underneath keep animating and
-   blurring over them is the costliest thing on phones.
    -------------------------------------------------------------------------- */
 
 .special-event {
@@ -735,6 +728,67 @@ body.special-event-open .floating-utilities-dock {
   mask-composite: intersect;
 }
 
+/* ── Journey (centerpiece: 'journey') ──────────────────── */
+.se-journey {
+  touch-action: none; /* a drag looks around */
+}
+
+.se-journey-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.se-journey .se-prelude {
+  top: 76%; /* below the star and the heart */
+}
+
+.se-journey .se-stage {
+  padding-top: 0;
+  touch-action: pan-y;
+  transition: opacity 1.4s ease;
+}
+
+/* !important: GSAP writes opacity and visibility inline on both */
+.se-journey:not(.is-told) .se-stage {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.se-journey .se-galaxy {
+  width: 1px;
+  height: 47vh;
+  visibility: hidden !important;
+  pointer-events: none;
+}
+
+.se-journey .se-galaxy * {
+  visibility: hidden !important;
+}
+
+.se-journey-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(9vh + env(safe-area-inset-bottom));
+  padding: 0 24px;
+  text-align: center;
+  font-family: var(--font-romantic);
+  font-size: clamp(1.5rem, 6vw, 2.1rem);
+  color: var(--accent-warm-white);
+  text-shadow: 0 0 18px var(--se-glow);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+
+.se-journey-hint.is-on {
+  opacity: 1;
+}
+
 /* ── Wide screens & landscape phones: photos beside the words ───────────── */
 
 @media (min-width: 900px), (min-width: 600px) and (max-height: 520px) and (orientation: landscape) {
@@ -756,6 +810,20 @@ body.special-event-open .floating-utilities-dock {
   .se-galaxy.se-galaxy--bouquet {
     width: min(46vw, 520px);
     height: min(78vh, 640px);
+  }
+
+  .se-journey .se-galaxy {
+    width: 46%;
+    height: 60vh;
+  }
+
+  .se-journey .se-prelude {
+    top: 84%;
+  }
+
+  /* The words start below the progress bar and the buttons */
+  .se-journey .se-stage {
+    padding-top: calc(64px + env(safe-area-inset-top));
   }
 
   .se-content {

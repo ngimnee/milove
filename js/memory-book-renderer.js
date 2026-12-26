@@ -1,8 +1,5 @@
 /* --------------------------------------------------------------------------
    MEMORY BOOK - RENDERER MODULE
-   Dynamic DOM creation for the 3D Leather Album & Smart Image Preloading.
-   Images are served via ImageProvider — renderer has NO knowledge of
-   encryption, decryption, or image storage format.
    -------------------------------------------------------------------------- */
 
 const MemoryBookRenderer = (function () {
