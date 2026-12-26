@@ -150,8 +150,9 @@ const SpecialEventsController = (function () {
         thumbs: SpecialEventsRenderer.farPhotos(event.farImages),
         before: view.canvas,
         wish: event.content.wish,
-        onBlow: () => celebrate(view.root),
+        onBlow: () => celebrate(view.root, event.burst),
         theme: event.theme,
+        finale: event.finale,
         reducedMotion
       });
     } catch (err) {
@@ -368,12 +369,13 @@ const SpecialEventsController = (function () {
   }
 
   // Spread over a few seconds; stops by itself if she leaves meanwhile
-  function celebrate(root) {
+  function celebrate(root, kind) {
+    const burst = BURSTS[kind] || BURSTS.fireworks;
     const colors = themeColors(root);
     for (let i = 0; i < CANDLE_FIREWORKS.count; i++) {
       setTimeout(() => {
         if (!session || session.view.root !== root || session.isExiting) return;
-        FireworksEngine.createBurst(window.innerWidth * (0.12 + Math.random() * 0.76), window.innerHeight * (0.1 + Math.random() * 0.28), colors);
+        burst(window.innerWidth * (0.12 + Math.random() * 0.76), window.innerHeight * (0.1 + Math.random() * 0.28), colors);
       }, CANDLE_FIREWORKS.delay + i * CANDLE_FIREWORKS.every);
     }
   }

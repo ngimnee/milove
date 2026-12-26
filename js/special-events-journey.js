@@ -26,6 +26,12 @@ const SpecialEventsJourney = (function () {
       card: { edge: '#ffdbcc', halo: '#ff8080', far: '#db8099' },
       cake: { sponge: ['#ff8f9f', '#ffa58c'], cream: '#fff1e4', trim: '#ff5f8f', gold: '#ffd59a', icing: '#fff7f0', tiers: ['#ffb3bd', '#ff9db0'], china: '#ffe9e4', bead: '#ffffff', pearl: '#ff5f86', stripe: '#f55c85' }
     },
+    rose: {
+      dust: { core: '#fff1e6', inner: '#ffc4b0', mid: '#ff6f9f', outer: '#a565e6', cool: '#ffd79a' },
+      night: [[0.026, 0.009, 0.034], [0.250, 0.040, 0.105], [0.130, 0.040, 0.190], [0.070, 0.035, 0.170], [0.215, 0.080, 0.050]],
+      heart: { spark: '#fff3ee', from: '#ff3f78', to: '#ffa3b4' }, star: '#ffb8b0', orbit: '#ffe3dc',
+      card: { edge: '#ffe0d6', halo: '#ff7a94', far: '#d8789c' }
+    },
     aurora: {
       dust: { core: '#eefaff', inner: '#a8ecff', mid: '#79aeff', outer: '#9a70ee', cool: '#ff9fd0' },
       night: [[0.012, 0.014, 0.046], [0.050, 0.060, 0.190], [0.120, 0.045, 0.215], [0.010, 0.115, 0.135], [0.160, 0.045, 0.115]],
@@ -59,6 +65,9 @@ const SpecialEventsJourney = (function () {
     const w = rnd() * TAU, r = 2.25 + 0.35 * Math.sqrt(rnd()); return on(3, w, -2.06, r, mix(gold, cream, rnd() * 0.6).map(v => v * 0.75), [0, 1, 0]);
   }
 
+  // The belt of photos round the heart, when the journey ends there
+  const BELT = { main: 6.7, scale: 0.58, from: 5.9, to: 12.6, turn: 0.075 };
+
   // ── Shaders ────────────────────────────────────────────────────────────
   const NOISE = `float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y); }`;
@@ -73,12 +82,14 @@ const SpecialEventsJourney = (function () {
    * @param {{ img: HTMLImageElement, focus: number[]|null }[]} photos the main photos, one stop each
    * @param {{ load: () => Promise<HTMLImageElement>, focus: number[]|null }[]} thumbs small photos for the far parts (up to 36)
    * @param {Element|null} before the canvas goes in front of this element
-   * @param {string} wish the line under the burning candle
-   * @param {Function} onBlow runs once, when the candle goes out
+   * @param {string} wish the line under the burning candle, or under the heart
+   * @param {Function} onBlow runs once, when the candle goes out or the heart is touched
    * @param {string} theme the event's theme: picks the colours
+   * @param {string} finale where the flight ends: 'cake' (with a candle) or 'heart' (the photos circle it)
    */
-  function create(root, { photos, thumbs = [], before = null, wish = '', onBlow, theme = '', reducedMotion = false }) {
+  function create(root, { photos, thumbs = [], before = null, wish = '', onBlow, theme = '', finale = 'cake', reducedMotion = false }) {
     if (!photos.length) return null;
+    const loving = finale === 'heart';
     thumbs = thumbs.slice(0, MAX_SMALL);
     const tint = Object.assign({}, TINTS.rosegold, TINTS[theme]), dust = {}, CELLS = Math.max(1, Math.ceil(Math.sqrt(thumbs.length)));
     for (const k of Object.keys(tint.dust)) dust[k] = rgb(tint.dust[k]);
@@ -88,7 +99,7 @@ const SpecialEventsJourney = (function () {
     if (!renderer.capabilities.isWebGL2) { renderer.dispose(); canvas.remove(); return null; }
     const small = window.matchMedia('(max-width: 768px)').matches, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 260), n = photos.length, at = plan(n);
     const hint = document.createElement('p'); hint.className = 'se-journey-hint'; hint.textContent = wish; root.append(hint); root.classList.add('se-journey');
-    const U = { uT: { value: 0 }, uPx: { value: 1 }, uCam: { value: new THREE.Vector3() }, uClear: { value: 0 }, uWords: { value: 0 }, uWave: { value: 9 }, uLit: { value: 0 } };
+    const U = { uT: { value: 0 }, uPx: { value: 1 }, uCam: { value: new THREE.Vector3() }, uClear: { value: 0 }, uWords: { value: 0 }, uWave: { value: 9 }, uLit: { value: 0 }, uBelt: { value: 0 }, uBeltW: { value: 0 }, uPulse: { value: 0 }, uLow: { value: 0 }, uFoot: { value: 0 }, uFootX: { value: 9 } };
     const trash = [], keep = o => { trash.push(o); return o; };
     const attr = (g, name, list, size) => g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
     const points = (g, vertex, fragment, extra = {}) => { const m = keep(new THREE.ShaderMaterial({ uniforms: Object.assign({}, U, extra), vertexShader: vertex, fragmentShader: fragment, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })), o = new THREE.Points(keep(g), m); o.frustumCulled = false; o.renderOrder = 2; scene.add(o); return o; };
@@ -154,11 +165,11 @@ const SpecialEventsJourney = (function () {
 
     // Two thin orbits of light round the heart
     const orbits = { uShow: { value: 0 } };
-    { const p = [], k = []; for (let o = 0; o < 2; o++) for (let i = 0; i < 520; i++) { p.push(o, i / 520, rnd()); k.push(rnd()); }
+    { const p = [], k = []; for (let o = 0; o < 2; o++) { const N = loving ? 1500 : 520; for (let i = 0; i < N; i++) { const f = i / N; if (loving && (f * (o ? 40 : 34)) % 1 > 0.60) continue; p.push(o, f, rnd()); k.push(rnd()); } }
       const g = new THREE.BufferGeometry(); attr(g, 'position', p, 3); attr(g, 'aSeed', k, 1);
-      points(g, `attribute float aSeed; uniform float uT, uPx, uShow; varying float vA; void main() { float o = position.x, w = position.y * 6.28318, R = mix(2.75, 3.35, o) + (aSeed - 0.5) * 0.05; vec3 p = vec3(cos(w) * R, (position.z - 0.5) * 0.05, sin(w) * R);
+      points(g, `attribute float aSeed; uniform float uT, uPx, uShow; varying float vA; void main() { float o = position.x, w = position.y * 6.28318, R = mix(2.75, 3.35, o) + (aSeed - 0.5) * 0.05 + ${loving ? '0.25' : '0.0'}; vec3 p = vec3(cos(w) * R, (position.z - 0.5) * 0.05, sin(w) * R);
           float a = mix(1.05, -0.75, o), b = uT * mix(0.35, -0.27, o); p.yz = mat2(cos(a), -sin(a), sin(a), cos(a)) * p.yz; p.xz = mat2(cos(b), -sin(b), sin(b), cos(b)) * p.xz;
-          float run = fract(position.y - uT * mix(0.16, -0.12, o)); vA = uShow * (0.16 + 0.84 * pow(run, 5.0)); vec4 v = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = uPx * (0.030 + 0.055 * pow(run, 8.0)) / -v.z + 0.6; }`,
+          float run = fract(position.y - uT * mix(0.16, -0.12, o)); vA = uShow * ${loving ? '(0.50 + 0.50 * pow(run, 3.0))' : '(0.16 + 0.84 * pow(run, 5.0))'}; vec4 v = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * v; gl_PointSize = uPx * ${loving ? '(0.060 + 0.030 * run)' : '(0.030 + 0.055 * pow(run, 8.0))'} / -v.z + 0.6; }`,
         `varying float vA; void main() { ${DOT} gl_FragColor = vec4(${glsl(tint.orbit)} * glow, vA); }`, orbits); }
 
     // ── Photos ───────────────────────────────────────────────────────────
@@ -191,12 +202,18 @@ const SpecialEventsJourney = (function () {
       const p = [], k = []; let tries = 0; const lanes = stops.map(s => { const c = [Math.cos(s.w), Math.sin(s.w)]; return [c[0] * s.r, s.y, c[1] * s.r, c[0] * (s.r + D), s.y + 0.2, c[1] * (s.r + D)]; });
       const taken = []; while (p.length / 3 < swarmCount && tries++ < 6000) { const r = 6 + 19 * Math.pow(rnd(), 0.8), w = rnd() * TAU, x = r * Math.cos(w), z = r * Math.sin(w), y = (rnd() + rnd() - 1) * 3.4;
         if (lanes.some(l => { const d = [l[3] - l[0], l[4] - l[1], l[5] - l[2]], q = [x - l[0], y - l[1], z - l[2]], s = clamp((q[0] * d[0] + q[1] * d[1] + q[2] * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2)); return Math.hypot(q[0] - d[0] * s, q[1] - d[1] * s, q[2] - d[2] * s) < 2.5; }) || taken.some(o => Math.hypot(o[0] - x, o[1] - y, o[2] - z) < 1.35)) continue; taken.push([x, y, z]); p.push(x, y, z); k.push(rnd()); }
+      const real = taken.length; if (loving) for (let i = 0, N = small ? 130 : 190; i < N; i++) { const w = (i * 0.6180339 % 1) * TAU, r = 13.2 + 7.5 * rnd(), q = [r * Math.cos(w), (rnd() + rnd() - 1) * 1.1, r * Math.sin(w)]; taken.push(q); p.push(...q); k.push(rnd()); }
       g.setAttribute('aPos', new THREE.InstancedBufferAttribute(new Float32Array(p), 3)); g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(k), 1)); g.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(spread(taken)), 1)); g.instanceCount = k.length;
+      if (loving) { const slot = new Float32Array(taken.length * 3), order = taken.slice(0, real).map((o, i) => [Math.atan2(o[2], o[0]), i]).sort((a, b) => a[0] - b[0]);
+        order.forEach(([w, i], j) => { const to = -Math.PI + (j + 0.5) / order.length * TAU; let r = Math.sqrt(lerp(BELT.from ** 2, BELT.to ** 2, (j * 0.6180339) % 1)); const turnTo = Math.PI / 2 - to, step = TAU / n, near = Math.abs(((turnTo % step) + step) % step - step / 2); if (near > step / 2 - 0.24 && r < 8.4) r = 8.4 + (r - BELT.from) * 0.8;
+          slot[i * 3] = Math.atan2(Math.sin(to - w), Math.cos(to - w)); slot[i * 3 + 1] = r; slot[i * 3 + 2] = (rnd() - 0.5) * 1.5; }); for (let i = real; i < taken.length; i++) { slot[i * 3 + 1] = -Math.hypot(taken[i][0], taken[i][2]); slot[i * 3 + 2] = taken[i][1]; } g.setAttribute('aSlot', new THREE.InstancedBufferAttribute(slot, 3)); }
       const m = keep(new THREE.ShaderMaterial({ uniforms: Object.assign({}, U, { map: { value: atlas.t }, uCells: { value: thumbs.length } }), alphaToCoverage: true,
-        vertexShader: `attribute vec3 aPos; attribute float aSeed, aCell; uniform float uT, uClear, uCells, uWords; uniform vec3 uCam; varying vec2 vUv, vCell; varying float vA, vFar; ${CLEAR}
+        vertexShader: `attribute vec3 aPos, aSlot; attribute float aSeed, aCell; uniform float uT, uClear, uCells, uWords, uBelt, uBeltW, uPulse, uLow, uFoot, uFootX; uniform vec3 uCam; varying vec2 vUv, vCell; varying float vA, vFar; ${CLEAR}
           float overWords(vec4 c) { vec2 n = c.xy / max(c.w, 0.01); return uWords * smoothstep(-0.12, -0.03, n.x) * (1.0 - smoothstep(0.84, 0.92, n.x)) * (1.0 - smoothstep(0.94, 1.10, n.y)); }
-          void main() { vUv = uv; float c = mod(aCell, uCells); vCell = vec2(mod(c, ${CELLS}.0), floor(c / ${CELLS}.0)); float r = length(aPos.xz), w = atan(aPos.z, aPos.x), s = clamp((uT - ${BURST.toFixed(2)} - aSeed * 0.45) / 2.2, 0.0, 1.0), e = 1.0 - pow(2.0, -9.0 * s); w += (1.0 - e) * 1.6;
-            vec3 p = vec3(cos(w) * r * e, aPos.y * e + 0.14 * sin(uT * 0.6 + aSeed * 40.0), sin(w) * r * e); p = lifted(p, fract(aSeed * 3.7)); vec4 v = viewMatrix * vec4(p, 1.0); float a = (aSeed - 0.5) * 0.35 + 0.05 * sin(uT * 0.5 + aSeed * 20.0), size = (0.72 + 0.62 * fract(aSeed * 7.3)) * (1.0 - inTheWay(p)) * (1.0 - overWords(projectionMatrix * v)) * mix(1.0, 1.35, smoothstep(24.0, 50.0, -v.z)); v.xy += mat2(cos(a), sin(a), -sin(a), cos(a)) * position.xy * size * (0.15 + 0.85 * e);
+          float byHeart(vec3 p) { vec3 l = -uCam; float s = max(dot(p - uCam, l) / dot(l, l), 0.0), R = 2.35 * s; return uBelt * (1.0 - smoothstep(R, R * 1.4, length(p - uCam - l * s))); }
+          float low(vec4 c) { vec2 n = c.xy / max(c.w, 0.01); return max(uLow * (1.0 - smoothstep(0.08, 0.20, n.y)), uFoot * (1.0 - smoothstep(-0.66, -0.50, n.y)) * (1.0 - smoothstep(uFootX, uFootX + 0.12, abs(n.x)))); }
+          void main() { vUv = uv; float c = mod(aCell, uCells); vCell = vec2(mod(c, ${CELLS}.0), floor(c / ${CELLS}.0)); float r = length(aPos.xz), w = atan(aPos.z, aPos.x), s = clamp((uT - ${BURST.toFixed(2)} - aSeed * 0.45) / 2.2, 0.0, 1.0), e = 1.0 - pow(2.0, -9.0 * s); w += (1.0 - e) * 1.6; ${loving ? 'float j = clamp(uBelt * 1.5 - fract(aSeed * 5.1) * 0.5, 0.0, 1.0); j = j * j * (3.0 - 2.0 * j); w += aSlot.x * j + uBeltW; r = mix(r, abs(aSlot.y) * (1.0 + 0.09 * uPulse), j);' : ''}
+            vec3 p = vec3(cos(w) * r * e, aPos.y * e + 0.14 * sin(uT * 0.6 + aSeed * 40.0), sin(w) * r * e); ${loving ? 'p.y = mix(p.y, aSlot.z + 0.10 * sin(uT * 0.8 + aSeed * 40.0), j);' : 'p = lifted(p, fract(aSeed * 3.7));'} vec4 v = viewMatrix * vec4(p, 1.0); float a = (aSeed - 0.5) * 0.35 + 0.05 * sin(uT * 0.5 + aSeed * 20.0), size = (0.72 + 0.62 * fract(aSeed * 7.3)) * ${loving ? '(aSlot.y < 0.0 ? 0.85 * j : 1.0) * (1.0 - byHeart(p)) * (1.0 - low(projectionMatrix * v))' : '(1.0 - inTheWay(p))'} * (1.0 - overWords(projectionMatrix * v)) * mix(1.0, 1.35, smoothstep(24.0, 50.0, -v.z)); v.xy += mat2(cos(a), sin(a), -sin(a), cos(a)) * position.xy * size * (0.15 + 0.85 * e);
             gl_Position = projectionMatrix * v; vFar = smoothstep(14.0, 60.0, -v.z); vA = step(0.001, s) * smoothstep(1.4, 3.0, -v.z) * step(0.03, size); if (vA < 0.02) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`,
         fragmentShader: `uniform sampler2D map; varying vec2 vUv, vCell; varying float vA, vFar; ${ROUND} void main() { float d = corner(vUv, vec2(1.0, 1.25), 0.09), px = fwidth(d); vec2 q = (vCell + vec2(vUv.x, 1.0 - vUv.y) * 0.98 + 0.01) / ${CELLS}.0; vec3 c = texture2D(map, vec2(q.x, 1.0 - q.y)).rgb;
             c = mix(c, ${glsl(tint.card.edge)}, smoothstep(-0.030 - px, -0.030 + px, d) * 0.85); c = mix(c * 0.86, ${glsl(tint.card.far)}, vFar * 0.45); gl_FragColor = vec4(c, (1.0 - smoothstep(-px, px, d)) * vA); }` }));
@@ -224,7 +241,7 @@ const SpecialEventsJourney = (function () {
     const grid = (P, nu, nv) => { const p = [], uv = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { p.push(...P(i / nu, j / nv)); uv.push(i / nu, j / nv); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = j * (nu + 1) + i; ix.push(k, k + 1, k + nu + 1, k + 1, k + nu + 2, k + nu + 1); } const g = new THREE.BufferGeometry(); attr(g, 'position', p, 3); attr(g, 'uv', uv, 2); g.setIndex(ix); g.computeVertexNormals(); return g; };
     const many = (g, m, list) => { const o = new THREE.InstancedMesh(keep(g), m, list.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(); list.forEach((b, i) => o.setMatrixAt(i, M.compose(new THREE.Vector3(...b.p), Q.setFromEuler(E.set(0, b.w || 0, 0)), new THREE.Vector3(b.s, b.s * (b.tall || 1), b.s)))); o.frustumCulled = false; cake.add(o); };
     const ring = (count, r, y, s, extra = {}) => Array.from({ length: count }, (_, i) => { const w = (i + (extra.shift || 0)) / count * TAU; return Object.assign({ p: [r * Math.cos(w), y, r * Math.sin(w)], w: -w, s }, extra); });
-    { const cream = dough(tint.cake.icing, { gloss: 0.30 }), blush = dough(tint.cake.tiers[0], { gloss: 0.2 }), rose = dough(tint.cake.tiers[1], { gloss: 0.2 }), china = dough(tint.cake.china, { gloss: 0.8 }), bead = dough(tint.cake.bead, { gloss: 0.9, soft: 0.34 }), pearl = dough(tint.cake.pearl, { gloss: 1.0 }), gold = dough('#ffcf9c', { gloss: 0.9 });
+    if (!loving) { const cream = dough(tint.cake.icing, { gloss: 0.30 }), blush = dough(tint.cake.tiers[0], { gloss: 0.2 }), rose = dough(tint.cake.tiers[1], { gloss: 0.2 }), china = dough(tint.cake.china, { gloss: 0.8 }), bead = dough(tint.cake.bead, { gloss: 0.9, soft: 0.34 }), pearl = dough(tint.cake.pearl, { gloss: 1.0 }), gold = dough('#ffcf9c', { gloss: 0.9 });
       const plateY = TIERS[0].y; lathe([[0, plateY - 0.12], [2.20, plateY - 0.12], [2.62, plateY + 0.02], [2.60, plateY + 0.04], [2.30, plateY - 0.03], [0, plateY - 0.03]], china); lathe([[2.60, plateY + 0.035], [2.645, plateY + 0.03], [2.65, plateY + 0.06], [2.60, plateY + 0.06], [2.60, plateY + 0.035]], gold);
       TIERS.forEach((T, k) => { const c = 0.10, y0 = T.y, y1 = T.y + T.h; lathe([[T.r, y0], [T.r, y1 - c], [T.r - 0.3 * c, y1 - 0.3 * c], [T.r - c, y1], [0, y1]], k ? rose : blush);
         const drips = Array.from({ length: k ? 11 : 16 }, (_, i) => ({ w: (i + (rnd() - 0.5) * 0.25) / (k ? 11 : 16) * TAU, len: 0.12 + rnd() * 0.36, wide: 0.095 / T.r * (1 + rnd() * 0.30) })), R = T.r + 0.055, top = y1 + 0.055;
@@ -259,6 +276,7 @@ const SpecialEventsJourney = (function () {
       if (t < at.end) { const q = (t - TOUR - 0.2) / STOP, i = Math.min(n - 1, Math.floor(q)), u = q - i; if (i >= n - 1) { const s = stop(n - 1); s.r -= 0.5 * smooth(0, 2, u); return s; } const k = smoother((u - 0.42) / 0.58), s = blend(stop(i), stop(i + 1), k); s.r += 1.1 * Math.sin(Math.PI * k) - 0.35 * Math.sin(Math.PI * clamp(u / 0.42)) * 0.5; return s; }
       if (t < at.wide + 0.5) { const s = stop(n - 1); s.r -= 0.45; return blend(s, wide, smoother((t - at.end) / (at.wide + 0.5 - at.end))); }
       const words = blownAt === null ? 0 : smooth(0.4, 2.6, t - blownAt), cakeR = lerp(fitTo(5.6, 5.2, 0.74, 0.50), fitTo(5.6, 5.4, portrait() ? 0.80 : 0.40, portrait() ? 0.40 : 0.62), words), drift = -Math.max(0, t - at.wide) * 0.045, tilt = 0.30, cake = spot(wide.w - 1.3 + drift, cakeR * Math.cos(tilt), cakeR * Math.sin(tilt) - 0.4, wide.w - 1.3 + drift, 0, -0.45);
+      if (loving) { const tall = portrait(), up = lerp(tall ? 0.38 : 0.31, tall ? 0.24 : 0.27, words), R = lerp(fitTo(4.4, 4.4, tall ? 0.50 : 0.30, tall ? 0.40 : 0.36), fitTo(4.4, 4.4, tall ? 0.44 : 0.26, tall ? 0.215 : 0.36), words), w = wide.w - 1.5 + drift; Object.assign(cake, spot(w, R * Math.cos(up), R * Math.sin(up), w, 0, 0)); }
       return blend(wide, cake, smoother((t - at.wide - 0.5) / (at.cake - at.wide - 0.5)));
     }
     function layout() { W = root.clientWidth || innerWidth; H = root.clientHeight || innerHeight; const ratio = Math.min(devicePixelRatio || 1, small ? 1.75 : 2); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); aspect = W / H; camera.aspect = aspect; U.uPx.value = H * ratio / (2 * TH); sky.uAspect.value = aspect; buildSwarm(); }
@@ -270,23 +288,25 @@ const SpecialEventsJourney = (function () {
       A.set(Math.cos(w) * s.r, s.y + Math.sin(t * 0.7) * hand + pitch * 5 * free, Math.sin(w) * s.r); L.set(Math.cos(s.lw) * s.lr, s.ly, Math.sin(s.lw) * s.lr);
       if (free < 1) { Z.subVectors(A, L).applyAxisAngle(camera.up, yaw * (1 - free)); Z.y += pitch * 4 * (1 - free); A.copy(L).add(Z); }
       camera.position.copy(A); camera.lookAt(L); U.uCam.value.copy(A); sky.uAz.value = Math.atan2(A.z, A.x); sky.uEl.value = Math.atan2(A.y, Math.hypot(A.x, A.z));
-      const words = blownAt === null ? 0 : smoother((t - blownAt - 0.4) / 2.2), sx = portrait() ? 0 : 0.21 * words, sy = portrait() ? 0.235 * words : 0; camera.setViewOffset(W, H, sx * W, sy * H, W, H); U.uWords.value = portrait() ? 0 : words;
+      const words = blownAt === null ? 0 : smoother((t - blownAt - 0.4) / 2.2), sx = portrait() ? 0 : 0.21 * words, sy = portrait() ? 0.235 * words : 0; camera.setViewOffset(W, H, sx * W, sy * H, W, H); U.uWords.value = portrait() ? 0 : words; U.uLow.value = portrait() ? words : 0; if (loving) { U.uFoot.value = smooth(at.cake - 1.6, at.cake - 0.2, t) * (1 - words); U.uFootX.value = portrait() ? 9 : 0.36; }
 
-      core.uG.value = smooth(GATHER[0], GATHER[1], t); core.uM.value = clamp((t - at.wide - 0.6) / 3.0); core.uHot.value = smooth(BURST - 0.6, BURST, t);
-      const beat = t < BURST ? Math.exp(-Math.pow((t - BURST + 0.75) / 0.12, 2)) * 0.10 + Math.exp(-Math.pow((t - BURST + 0.05) / 0.14, 2)) * 0.22 : 0.045 * Math.pow(Math.max(0, Math.sin(t * 4.6)), 6); core.uBeat.value = beat + 0.9 * smooth(at.end + 0.6, at.wide, t) * (1 - smooth(at.wide + 0.4, at.wide + 1.4, t));
+      core.uG.value = smooth(GATHER[0], GATHER[1], t); core.uM.value = loving ? 0 : clamp((t - at.wide - 0.6) / 3.0); core.uHot.value = smooth(BURST - 0.6, BURST, t);
+      const beat = t < BURST ? Math.exp(-Math.pow((t - BURST + 0.75) / 0.12, 2)) * 0.10 + Math.exp(-Math.pow((t - BURST + 0.05) / 0.14, 2)) * 0.22 : 0.045 * Math.pow(Math.max(0, Math.sin(t * 4.6)), 6); core.uBeat.value = beat + 0.9 * smooth(at.end + 0.6, at.wide, t) * (1 - smooth(at.wide + 0.4, at.wide + (loving ? 3 : 1.4), t));
+      const since = blownAt === null ? -1 : t - blownAt; if (loving) { U.uPulse.value = since < 0 ? 0 : Math.exp(-Math.pow((since - 0.18) / 0.14, 2)) + 0.75 * Math.exp(-Math.pow((since - 0.62) / 0.20, 2)); core.uBeat.value += 0.24 * U.uPulse.value; core.uHot.value += 0.9 * U.uPulse.value; U.uBelt.value = clamp((t - at.wide - 0.3) / 3.4); U.uBeltW.value = BELT.turn * Math.max(0, t - at.wide - 0.3); }
       core.uYaw.value = sky.uAz.value - Math.PI / 2 + (t < BURST ? (1 - smooth(GATHER[0] + 2, BURST - 0.8, t)) * 4.5 : 0.30 * Math.sin(t * 0.8));
-      orbits.uShow.value = smooth(0.6, 2.6, t) * (1 - smooth(at.wide + 0.4, at.wide + 1.6, t)); sky.uAwake.value = 0.16 * smooth(0, 3, t) + 0.84 * smooth(BURST - 0.1, BURST + 1.6, t);
-      U.uClear.value = smooth(at.wide + 0.4, at.cake - 0.8, t); U.uWave.value = blownAt !== null && t - blownAt < 3 ? (t - blownAt) / 2.2 : t > BURST && t < BURST + 2.4 ? (t - BURST) / 1.9 : 9;
+      orbits.uShow.value = smooth(0.6, 2.6, t) * (loving ? 1 : 1 - smooth(at.wide + 0.4, at.wide + 1.6, t)); sky.uAwake.value = 0.16 * smooth(0, 3, t) + 0.84 * smooth(BURST - 0.1, BURST + 1.6, t);
+      U.uClear.value = loving ? 0 : smooth(at.wide + 0.4, at.cake - 0.8, t); U.uWave.value = blownAt !== null && t - blownAt < 3 ? (t - blownAt) / 2.2 : t > BURST && t < BURST + 2.4 ? (t - BURST) / 1.9 : 9;
 
-      star.uA.value = smooth(0.2, 1.4, t) * (0.88 + 0.12 * Math.sin(t * 5.1)) * lerp(1, 0.55, smooth(BURST, TOUR, t)) * (1 + 1.6 * Math.exp(-Math.pow((t - BURST) / 0.35, 2))) * (1 - smooth(at.wide + 0.6, at.wide + 1.8, t)); star.uRay.value = 1 - 0.75 * smooth(GATHER[0] + 2.5, GATHER[1], t); spark.quaternion.copy(camera.quaternion); core.uSolid.value = smooth(at.wide + 2.2, at.cake + 0.2, t); cake.visible = core.uSolid.value > 0;
+      star.uA.value = smooth(0.2, 1.4, t) * (0.88 + 0.12 * Math.sin(t * 5.1)) * lerp(1, 0.55, smooth(BURST, TOUR, t)) * (1 + 1.6 * Math.exp(-Math.pow((t - BURST) / 0.35, 2))) * (loving ? 1 + 0.35 * smooth(at.wide + 1, at.cake, t) + 1.4 * U.uPulse.value : 1 - smooth(at.wide + 0.6, at.wide + 1.8, t)); star.uRay.value = 1 - 0.75 * smooth(GATHER[0] + 2.5, GATHER[1], t); spark.quaternion.copy(camera.quaternion); core.uSolid.value = loving ? 0 : smooth(at.wide + 2.2, at.cake + 0.2, t); cake.visible = core.uSolid.value > 0;
       cards.forEach((c, i) => { const st = stops[i], e = outExpo((t - BURST - c.delay) / 2.0), turn = (1 - e) * 1.4; c.o.visible = e > 0.001; if (!c.o.visible) return;
         c.home.set(Math.cos(st.w + turn) * st.r * e, st.y * e + 0.06 * Math.sin(t * 0.8 + i * 2), Math.sin(st.w + turn) * st.r * e); c.o.position.copy(c.home); c.o.scale.setScalar(0.12 + 0.88 * e);
         const far = smooth(at.end + 0.4, at.wide, t); Z.set(Math.cos(st.w + st.skew * 1.6) * 40, st.y + 0.5, Math.sin(st.w + st.skew * 1.6) * 40); c.o.lookAt(Z); if (far > 0) { q0.copy(camera.quaternion); c.o.quaternion.slerp(q0, far); } c.o.rotateZ(0.025 * Math.sin(t * 0.6 + i));
-        const mine = Math.max(0, 1 - Math.abs((t - TOUR - 0.2) / STOP - 0.35 - i) * 1.1), wall = U.uClear.value; let way = 0; if (wall > 0) { c.o.position.y += wall * (2.2 + (i % 3) * 1.5); const l2 = A.lengthSq(), k = Math.max(0, -(Z.copy(c.o.position).sub(A).dot(A)) / l2), R = 4.6 * Math.max(k, 0.35); way = wall * Math.max(1 - smooth(R, R * 1.18, Z.addScaledVector(A, k).length()), 1 - smooth(1.0, 1.12, k)); if (U.uWords.value > 0) { Z.copy(c.o.position).project(camera); way = Math.max(way, U.uWords.value * smooth(-0.26, -0.14, Z.x) * (1 - smooth(1.0, 1.1, Z.x)) * (1 - smooth(1.12, 1.3, Z.y))); } }
+        const mine = Math.max(0, 1 - Math.abs((t - TOUR - 0.2) / STOP - 0.35 - i) * 1.1), wall = U.uClear.value; let way = 0; if (loving && U.uBelt.value > 0) { const j = smoother(clamp((t - at.wide - 0.3 - i * 0.07) / 2.7)), w = st.w + (Math.PI / 2 - i * TAU / n - st.w) * j + U.uBeltW.value, r = lerp(st.r, BELT.main * (1 + 0.09 * U.uPulse.value), j); c.o.position.set(Math.cos(w) * r, lerp(st.y, 0.35 * Math.sin(i * 2.4), j) + 0.06 * Math.sin(t * 0.8 + i * 2), Math.sin(w) * r); c.o.scale.setScalar(lerp(1, BELT.scale, j));
+          const l2 = A.lengthSq(), k = Math.max(0, -(Z.copy(c.o.position).sub(A).dot(A)) / l2); way = U.uBelt.value * (1 - smooth(2.6 * k, 3.6 * k, Z.addScaledVector(A, k).length())); Z.copy(c.o.position).project(camera); way = Math.max(way, U.uLow.value * (1 - smooth(0.12, 0.24, Z.y)), U.uFoot.value * (1 - smooth(-0.60, -0.44, Z.y)) * (1 - smooth(U.uFootX.value, U.uFootX.value + 0.12, Math.abs(Z.x))), U.uWords.value * smooth(-0.26, -0.14, Z.x)); } else if (wall > 0) { c.o.position.y += wall * (2.2 + (i % 3) * 1.5); const l2 = A.lengthSq(), k = Math.max(0, -(Z.copy(c.o.position).sub(A).dot(A)) / l2), R = 4.6 * Math.max(k, 0.35); way = wall * Math.max(1 - smooth(R, R * 1.18, Z.addScaledVector(A, k).length()), 1 - smooth(1.0, 1.12, k)); if (U.uWords.value > 0) { Z.copy(c.o.position).project(camera); way = Math.max(way, U.uWords.value * smooth(-0.26, -0.14, Z.x) * (1 - smooth(1.0, 1.1, Z.x)) * (1 - smooth(1.12, 1.3, Z.y))); } }
         c.o.scale.multiplyScalar(Math.max(0.001, 1 - way)); c.o.visible = way < 0.98; c.u.uDim.value = lerp(0.72 + 0.30 * smooth(0, 0.5, mine), 0.92, far); });
       const lit = clamp(Math.round((t - TOUR - 0.2) / STOP - 0.35), 0, n - 1), on = 1 - Math.abs((t - TOUR - 0.2) / STOP - 0.35 - lit) * 1.9; halo.material.uniforms.uA.value = t > TOUR - 1 && t < at.end + 0.6 ? clamp(lit === n - 1 && t > TOUR + (n - 0.6) * STOP ? 1 - smooth(at.end, at.end + 0.6, t) : on) : 0; halo.position.copy(cards[lit].o.position); halo.quaternion.copy(cards[lit].o.quaternion); halo.translateZ(-0.06);
 
-      const lighting = smooth(at.candle, at.candle + 0.7, t), out = blownAt === null ? 1 : 1 - smooth(0.12, 0.42, t - blownAt); fire.uOn.value = lighting * out; fire.uLean.value = blownAt === null ? 0 : smooth(0, 0.3, t - blownAt) * 1.6; core.uFlame.value = lighting * out * (0.92 + 0.08 * Math.sin(t * 11)) + (blownAt === null ? 0 : 0.42 * smooth(0.5, 1.8, t - blownAt)); flame.quaternion.copy(camera.quaternion); smoke.uGone.value = blownAt === null ? -1 : t - blownAt - 0.3;
+      const lighting = loving ? 0 : smooth(at.candle, at.candle + 0.7, t), out = blownAt === null ? 1 : 1 - smooth(0.12, 0.42, t - blownAt); fire.uOn.value = lighting * out; fire.uLean.value = blownAt === null ? 0 : smooth(0, 0.3, t - blownAt) * 1.6; core.uFlame.value = lighting * out * (0.92 + 0.08 * Math.sin(t * 11)) + (blownAt === null ? 0 : 0.42 * smooth(0.5, 1.8, t - blownAt)); flame.quaternion.copy(camera.quaternion); smoke.uGone.value = blownAt === null || loving ? -1 : t - blownAt - 0.3;
       if (!asked && t > at.candle + 0.5) { asked = true; hint.classList.add('is-on'); } if (blownAt === null && t > at.auto) blow(); if (blownAt !== null && !told && t > blownAt + 1.1) { told = true; root.classList.add('is-told'); }
       renderer.render(scene, camera);
     }

@@ -113,17 +113,46 @@ const SpecialEventsData = (function () {
 
   const DAY_PHOTOS = {
     // ── Kỷ niệm ngày yêu (08/05 hằng năm, từ năm 2027) ──
+    // Máy quay dừng ở 8 ảnh trong ring rồi tới feature: ảnh hai đứa và bó hoa ngày tỏ tình; có ảnh chung mới thì thay vào ring
     anniversary: {
       feature: IMAGES.haiDuaPhotoboothAnhHonEmChuV,   // Hai đứa trong photobooth, anh hôn má em, em đeo kính và giơ chữ V
       ring: [
-        IMAGES.haiDuaGuongVomGoAnhOmEm,   // 1. Hai đứa chụp gương vòm khung gỗ, anh ôm em từ phía sau
-        IMAGES.boHoaToTinh,   // 2. Bó hoa hồng sophia ngày tỏ tình, em ôm hoa (ảnh đã có sẵn trong album)
-        IMAGES.haiDuaGuongNoelCafe,   // 3. Hai đứa chụp gương có hình trang trí Noel vẽ trên kính, trong quán cafe
-        IMAGES.haiBanTayChuVChongLenNhau,   // 4. Hai bàn tay giơ chữ V đặt trên chân, ghép đôi hai khung
-        IMAGES.anhNgoiSofaCafeCoDien,   // 5. Anh ngồi trên sofa trong quán cafe phong cách cổ điển, cạnh đèn đứng
+        IMAGES.boHoaToTinh,   // 1. Bó hoa hồng sophia ngày tỏ tình, em ôm hoa (ảnh đã có sẵn trong album)
+        IMAGES.haiBanTayChuVChongLenNhau,   // 2. Hai bàn tay giơ chữ V đặt trên chân, ghép đôi hai khung
+        IMAGES.haiDuaGuongVomGoAnhOmEm,   // 3. Hai đứa chụp gương vòm khung gỗ, anh ôm em từ phía sau
+        IMAGES.haiDuaGuongNoelCafe,   // 4. Hai đứa chụp gương có hình trang trí Noel vẽ trên kính, trong quán cafe
+        IMAGES.emDeoKinhSelfieOmAnh,   // 5. Em đeo kính selfie, ôm anh
         IMAGES.haiBanTayGhepTraiTimThapDen,   // 6. Hai bàn tay ghép hình trái tim trước hai tháp phát sáng bên hồ, ban đêm
-        IMAGES.emTuongLaBoHoaHongLan1,   // 7. Em đứng nghiêng cạnh bức tường phủ lá xanh, ôm bó hoa hồng (lần chụp 1)
-        IMAGES.emSelfieBoHoaCamChuong   // 8. Em selfie, ôm bó hoa cẩm chướng hồng
+        IMAGES.haiDuaPhotoboothAnhHonEmNhamMat,   // 7. Hai đứa trong photobooth, anh hôn má em, em nhắm mắt cười
+        IMAGES.haiDuaGuongVomGoToanThan   // 8. Hai đứa chụp gương vòm khung gỗ (toàn thân), anh ôm em từ phía sau
+      ],
+      // Ảnh nhỏ trôi ở xa rồi quây quanh trái tim, không trùng với 9 ảnh trên
+      far: [
+        IMAGES.emSelfieBoHoaCamChuong,
+        IMAGES.anhNgoiSofaCafeCoDien,
+        IMAGES.emAoDaiTrangCanhHoaDao,
+        IMAGES.anhDocSachCafeBanDem,
+        IMAGES.emNoelCamMayAnh,
+        IMAGES.anhSelfieAoKhoacDen,
+        IMAGES.emVayTrangGocGomHoa,
+        IMAGES.anhNgoiDaLonDeoKinhRam,
+        IMAGES.emStudioNenSaoChamMoi,
+        IMAGES.anhDungNgamNuiDaVoi,
+        IMAGES.emTuongLaBoHoaHongLan1,
+        IMAGES.emNoelOmGauBongCayThong,
+        IMAGES.emAoXanhNgocCafeNang,
+        IMAGES.emNgoiSofaCafeBlazerDen,
+        IMAGES.emAoDaiTrangBenBinhHoa,
+        IMAGES.emCafeDemBlazerDenBanGo,
+        IMAGES.emNgoiCuaSoCafeHoaLy,
+        IMAGES.emAoXanhNhatBanCongGo,
+        IMAGES.emNoelCayThongNoHong,
+        IMAGES.emSelfieStickerDoraemon,
+        IMAGES.emAoDaiTrangCamQuat,
+        IMAGES.emTuongLaBoHoaHongLan2,
+        IMAGES.emAoDaiTrangNgamTranh,
+        IMAGES.emStudioNenSaoHaiTayDuoiCam,
+        IMAGES.emSelfieCanMatVayDenHoaTrang
       ]
     },
 
@@ -417,10 +446,13 @@ const SpecialEventsData = (function () {
       priority: PRIORITY.ANNIVERSARY,
       date: ANNIVERSARY,
       theme: 'rose',
-      particles: ['hearts', 'sparkles'],
+      centerpiece: 'journey',   // chuyến bay qua thiên hà ảnh như sinh nhật
+      finale: 'heart',   // …nhưng kết ở trái tim hạt sáng, ảnh bay vòng quanh (bỏ dòng này: kết ở bánh kem)
+      particles: ['hearts', 'sparkles'],   // chỉ dùng khi máy không chạy được 3D (quay về trái tim)
       burst: 'hearts',
       feature: DAY_PHOTOS.anniversary.feature,
       images: DAY_PHOTOS.anniversary.ring,
+      farImages: DAY_PHOTOS.anniversary.far,
       music: { src: './sounds/vay-cuoi.mp3', volume: 0.55 },   // file dài 1 phút 29, chỉ phát ~55 giây rồi nhỏ dần
       duration: 55000,
       content: {
@@ -430,6 +462,7 @@ const SpecialEventsData = (function () {
           'Trái đất vừa đi thêm một vòng quanh mặt trời…',
           'Kể từ ngày anh được nắm tay em.'
         ],
+        wish: 'Chạm vào trái tim của chúng mình',   // hiện khi ảnh đã quây quanh trái tim
         title: '{years2} năm thương em',
         message: 'Cảm ơn em vì đã cùng anh đi qua những ngày vui, những lúc giận hờn và cả những lần học cách hiểu nhau hơn.\nMỗi năm trôi qua, anh lại thương em nhiều hơn một chút.\nMình cùng viết tiếp những chương hạnh phúc nhé.'
       }

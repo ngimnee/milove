@@ -60,7 +60,7 @@ milove/
 │   ├── special-events-heart.js      # Trái tim hạt sáng 3D + vòng ảnh, kéo để xoay
 │   ├── special-events-tree.js       # Cây thông Noel hạt sáng 3D + tuyết + hộp quà (centerpiece: 'tree'), kéo để xoay
 │   ├── special-events-bouquet.js    # Bó hoa 3D 8/3 và 20/10 (centerpiece: 'bouquet', Three.js), kéo để xoay
-│   ├── special-events-journey.js    # Sinh nhật em & anh: bay qua thiên hà ảnh, bánh kem, thổi nến (centerpiece: 'journey', Three.js)
+│   ├── special-events-journey.js    # Sinh nhật em & anh, 8/5: bay qua thiên hà ảnh, kết ở bánh kem thổi nến hoặc trái tim (centerpiece: 'journey', Three.js)
 │   ├── special-events-controller.js # Vòng đời: khóa trang, nhạc, dọn dẹp
 │   ├── share.js                  # Cửa sổ Chia sẻ: thẻ QR, sao chép link, Web Share API
 │   ├── countdown.js              # Bộ đếm ngày yêu nhau realtime
